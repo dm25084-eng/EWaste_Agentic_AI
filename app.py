@@ -185,34 +185,41 @@ h2 { margin-top: 1.1rem; }
     overflow: visible !important;
     text-overflow: clip !important;
 }
-[data-testid="stMetricValue"] {
-    color: var(--navy);
-    font-size: 1.9rem !important;
-    line-height: 1.18;
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    overflow-wrap: anywhere;
-}
-[data-testid="stMetricValue"] > div,
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] *,
+[data-testid="stMetricValue"] div,
 [data-testid="stMetricValue"] span {
-    font-size: inherit !important;
-    line-height: inherit !important;
+    color: var(--navy) !important;
+    font-size: clamp(1.05rem, 1.35vw, 1.38rem) !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.015em !important;
     white-space: normal !important;
-    overflow: visible !important;
+    overflow: hidden !important;
     text-overflow: clip !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+}
+[data-testid="stMetricValue"] {
+    width: 100%;
 }
 [data-testid="stMetricDelta"] {
     font-size: 0.76rem;
 }
 @media (max-width: 1100px) {
-    [data-testid="stMetricValue"] { font-size: 1.6rem !important; }
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {
+        font-size: 1.15rem !important;
+    }
 }
 @media (max-width: 700px) {
     [data-testid="stMetric"] { min-height: auto; }
-    [data-testid="stMetricValue"] { font-size: 1.8rem !important; }
+    [data-testid="stMetricValue"],
+    [data-testid="stMetricValue"] * {
+        font-size: 1.3rem !important;
+    }
 }
 div[data-testid="stPlotlyChart"] {
     background: #ffffff;
