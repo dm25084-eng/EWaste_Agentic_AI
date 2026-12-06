@@ -1,5 +1,6 @@
 from __future__ import annotations
 import sys
+import json
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
@@ -599,6 +600,19 @@ def load_public_csv(relative_path):
     return pd.read_csv(path)
 
 
+def load_geojson(relative_path):
+    path = ROOT / relative_path
+    if not path.exists():
+        st.error(f"Required district boundary file not found: {relative_path}")
+        return None
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            return json.load(file)
+    except (OSError, json.JSONDecodeError) as exc:
+        st.error(f"Could not read district boundary file: {exc}")
+        return None
+
+
 def source_note(text):
     st.markdown(
         f'<div class="source-note"><strong>DATA SOURCE</strong><span>{text}</span></div>',
@@ -950,52 +964,63 @@ elif page=="Tamil Nadu Overview":
         k3.metric("Districts with entries", f"{int((coverage['Directory_Entries'] > 0).sum())}")
         k4.metric("Districts without entries", f"{int((coverage['Directory_Entries'] == 0).sum())}")
 
-        st.subheader("District reference map · recycler-directory coverage")
-        map_fig = px.scatter_geo(
-            coverage,
-            lat="Latitude",
-            lon="Longitude",
-            color="Directory_Status",
-            size="Map_Marker_Size",
-            size_max=25,
-            hover_name="District",
-            hover_data={
-                "Directory_Entries": ":d",
-                "GDDP_Current_RsLakh": ":,.0f",
-                "Boundary_Reference_Year": True,
-                "Latitude": False,
-                "Longitude": False,
-                "Map_Marker_Size": False,
-                "Directory_Status": False,
-            },
-            color_discrete_map={
-                "Listed entries": "#128078",
-                "No directory entry": "#A8B8C5",
-            },
-            projection="mercator",
-            title="Tamil Nadu · 38 district reference points",
-            labels={
-                "Directory_Entries": "TNPCB directory entries",
-                "GDDP_Current_RsLakh": "GDDP, FY 2023–24 (₹ lakh)",
-                "Directory_Status": "Directory coverage",
-                "Boundary_Reference_Year": "Boundary reference",
-            },
-        )
-        map_fig.update_geos(
-            fitbounds="locations",
-            showframe=False,
-            showland=True,
-            landcolor="#F0F5F7",
-            showcoastlines=True,
-            coastlinecolor="#C6D7E1",
-            showcountries=False,
-            showlakes=False,
-            bgcolor="rgba(0,0,0,0)",
-        )
-        map_fig.update_traces(marker=dict(line=dict(color="#ffffff", width=1.2), opacity=0.92))
-        map_fig.update_layout(height=540, margin=dict(l=10, r=10, t=65, b=10), legend_title_text="")
-        st.plotly_chart(map_fig, use_container_width=True)
-        source_note("Map source: datta07/INDIAN-SHAPEFILES, TAMIL NADU_DISTRICTS.geojson. Markers are approximate district-polygon centroids, not recycler-facility locations. The source boundary file contains mixed reference vintages (2011, 2019–20 and 2022), shown in hover details. Directory counts are based on the TNPCB directory published in September 2025, with status stated as of 31 August 2025.")
+        st.subheader("District map · recycler-directory coverage")
+        boundary_geojson = load_geojson("data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson")
+        if boundary_geojson:
+            map_fig = px.choropleth(
+                coverage,
+                geojson=boundary_geojson,
+                locations="District",
+                featureidkey="properties.District",
+                color="Directory_Entries",
+                color_continuous_scale=["#E8F0F4", "#B7D4CE", "#4C9B8D", "#12685F"],
+                range_color=(0, max(int(coverage["Directory_Entries"].max()), 1)),
+                hover_name="District",
+                hover_data={
+                    "Directory_Entries": ":d",
+                    "GDDP_Current_RsLakh": ":,.0f",
+                    "Directory_Status": True,
+                    "Boundary_Reference_Year": True,
+                },
+                labels={
+                    "Directory_Entries": "TNPCB directory entries",
+                    "GDDP_Current_RsLakh": "GDDP, FY 2023–24 (₹ lakh)",
+                    "Directory_Status": "Directory status",
+                    "Boundary_Reference_Year": "Boundary reference",
+                },
+                title="Tamil Nadu · TNPCB recycler-directory entries by district",
+            )
+            map_fig.update_geos(
+                fitbounds="locations",
+                visible=False,
+                showframe=False,
+                showcountries=False,
+                showcoastlines=False,
+                bgcolor="rgba(0,0,0,0)",
+            )
+            map_fig.update_traces(marker_line_color="#ffffff", marker_line_width=0.9)
+            map_fig.update_layout(
+                height=560,
+                margin=dict(l=10, r=10, t=65, b=10),
+                coloraxis_colorbar=dict(title="Directory<br>entries", thickness=14),
+            )
+            st.plotly_chart(map_fig, use_container_width=True)
+
+            selected_map_district = st.selectbox(
+                "Inspect a district",
+                sorted(coverage["District"].tolist()),
+                index=sorted(coverage["District"].tolist()).index("Chennai") if "Chennai" in coverage["District"].tolist() else 0,
+                key="tn_map_district_selector",
+            )
+            selected_map_row = coverage.loc[coverage["District"] == selected_map_district].iloc[0]
+            d1, d2, d3 = st.columns(3)
+            d1.metric("Directory entries", f"{int(selected_map_row['Directory_Entries'])}")
+            gddp_crore = float(selected_map_row["GDDP_Current_RsLakh"]) / 100 if pd.notna(selected_map_row["GDDP_Current_RsLakh"]) else float("nan")
+            d2.metric("GDDP · FY 2023–24", f"₹{gddp_crore:,.2f} crore" if pd.notna(gddp_crore) else "—")
+            d3.metric("Directory status", str(selected_map_row["Directory_Status"]))
+            source_note("Map source: datta07/INDIAN-SHAPEFILES, TAMIL NADU_DISTRICTS.geojson (MIT License; attribution is documented in MAP_DATA_ATTRIBUTION.md). Boundaries are simplified for display and contain mixed reference vintages (2011, 2019–20 and 2022). Directory counts are from the TNPCB directory published in September 2025, with status stated as of 31 August 2025; these are not facility locations or live authorisation records.")
+        else:
+            st.warning("The district boundary layer could not be loaded. Check data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson.")
 
         st.subheader("Recycler-directory concentration")
         left, right = st.columns([1.2, 0.8])
