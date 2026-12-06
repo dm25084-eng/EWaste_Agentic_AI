@@ -1030,19 +1030,28 @@ elif page=="Tamil Nadu Overview":
                 smooth_factor=0.5,
             ).add_to(tn_map)
             tn_map.fit_bounds(district_layer.get_bounds(), padding=(12, 12), max_zoom=8)
-            # Add labelled count badges using the district reference points.
-            # Small offsets separate the closely spaced Chennai-region markers.
+            # Add district labels with deliberate offsets so nearby districts remain readable.
+            # Offsets are geographic display positions; connector lines point back to district centroids.
             reference_lookup = (
                 coords.dropna(subset=["Latitude", "Longitude"])
                 .set_index("District")[["Latitude", "Longitude"]]
                 .to_dict("index")
             )
             marker_offsets = {
-                "Thiruvallur": (0.22, 0.12),
-                "Chennai": (0.02, 0.30),
-                "Kancheepuram": (-0.12, -0.25),
-                "Chengalpattu": (-0.22, 0.20),
-                "Thiruvannamalai": (0.14, -0.20),
+                # Northern cluster
+                "Thiruvallur": (0.58, 0.30),
+                "Chennai": (0.05, 1.02),
+                "Kancheepuram": (-0.35, 1.08),
+                "Chengalpattu": (-0.78, 0.82),
+                "Thiruvannamalai": (-0.48, -0.88),
+                "Vellore": (0.48, -0.90),
+                # Western cluster
+                "Coimbatore": (-0.34, -0.95),
+                "Tiruppur": (0.20, 0.82),
+                # Remaining labels
+                "Namakkal": (0.34, 0.15),
+                "Sivagangai": (-0.12, 0.38),
+                "Tirunelveli": (-0.10, -0.38),
             }
             for feature in map_geojson.get("features", []):
                 props = feature.get("properties", {})
@@ -1063,29 +1072,29 @@ elif page=="Tamil Nadu Overview":
                     folium.PolyLine(
                         locations=[[base_lat, base_lon], [marker_lat, marker_lon]],
                         color="#36596D",
-                        weight=1.4,
-                        opacity=0.75,
+                        weight=1.2,
+                        opacity=0.7,
                         dash_array="3, 4",
                         interactive=False,
                     ).add_to(tn_map)
 
-                label_text = f"{district_name} · {entry_count}"
+                label_width = max(112, min(176, 20 + len(district_name) * 7))
                 folium.Marker(
                     location=[marker_lat, marker_lon],
                     icon=folium.DivIcon(
                         html=(
                             "<div style='white-space:nowrap;background:#123F59;color:#fff;"
-                            "border:2px solid #fff;border-radius:16px;padding:5px 9px;"
+                            "border:2px solid #fff;border-radius:16px;padding:5px 10px;"
                             "display:inline-flex;align-items:center;justify-content:center;"
                             "font-size:11px;font-weight:700;line-height:16px;"
-                            "box-shadow:0 2px 8px rgba(15,35,55,.24);'>"
-                            f"{district_name} <span style='margin-left:6px;color:#BFECE5;'>"
+                            "box-shadow:0 2px 8px rgba(15,35,55,.22);'>"
+                            f"{district_name} <span style='margin-left:7px;color:#BFECE5;'>"
                             f"{entry_count}</span></div>"
                         ),
-                        icon_size=(130, 30),
-                        icon_anchor=(65, 15),
+                        icon_size=(label_width, 30),
+                        icon_anchor=(label_width // 2, 15),
                     ),
-                    tooltip=f"{district_name}: {entry_count} TNPCB directory entries",
+                    tooltip=f"{district_name}: {entry_count} Tamil Nadu Pollution Control Board directory entries",
                     interactive=True,
                 ).add_to(tn_map)
 
