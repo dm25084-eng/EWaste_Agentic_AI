@@ -719,7 +719,7 @@ if page=="Executive Overview":
         st.markdown(
             "- National figures show reported generation and recycling quantities.\n"
             "- State figures show reported processing quantities, not generation.\n"
-            "- Tamil Nadu directory counts reflect the published TNPCB directory, not a live authorisation register.\n"
+            "- Tamil Nadu directory counts reflect the published Tamil Nadu Pollution Control Board (TNPCB) directory, not a live authorisation register.\n"
             "- Live reverse-logistics values elsewhere in this dashboard are explicitly marked as simulated."
         )
 
@@ -944,7 +944,7 @@ elif page=="Tamil Nadu Overview":
 
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Current districts", f"{gddp['District'].nunique()}")
-        k2.metric("TNPCB directory entries", f"{len(rec)}")
+        k2.metric("Tamil Nadu Pollution Control Board (TNPCB) directory entries", f"{len(rec)}")
         k3.metric("Districts with entries", f"{int((coverage['Directory_Entries'] > 0).sum())}")
         k4.metric("Districts without entries", f"{int((coverage['Directory_Entries'] == 0).sum())}")
 
@@ -1023,13 +1023,13 @@ elif page=="Tamil Nadu Overview":
                 },
                 tooltip=folium.GeoJsonTooltip(
                     fields=["District", "Directory_Entries", "Directory_Status"],
-                    aliases=["District", "TNPCB directory entries", "Directory status"],
+                    aliases=["District", "Tamil Nadu Pollution Control Board (TNPCB) directory entries", "Directory status"],
                     sticky=True,
                     localize=True,
                 ),
                 popup=folium.GeoJsonPopup(
                     fields=["District", "Directory_Entries", "Directory_Status"],
-                    aliases=["District", "TNPCB directory entries", "Directory status"],
+                    aliases=["District", "Tamil Nadu Pollution Control Board (TNPCB) directory entries", "Directory status"],
                     localize=True,
                 ),
                 smooth_factor=0.5,
@@ -1063,7 +1063,7 @@ elif page=="Tamil Nadu Overview":
                         key="tn_folium_district_map",
                     )
                 st.caption(
-                    "Districts with no TNPCB directory entry are grey; districts with entries "
+                    "Districts with no Tamil Nadu Pollution Control Board (TNPCB) directory entry are grey; districts with entries "
                     "are shaded from light to dark teal according to entry count."
                 )
 
@@ -1080,7 +1080,7 @@ elif page=="Tamil Nadu Overview":
             gddp_crore = float(selected_map_row["GDDP_Current_RsLakh"]) / 100 if pd.notna(selected_map_row["GDDP_Current_RsLakh"]) else float("nan")
             d2.metric("GDDP · FY 2023–24", f"₹{gddp_crore:,.2f} crore" if pd.notna(gddp_crore) else "—")
             d3.metric("Directory status", str(selected_map_row["Directory_Status"]))
-            source_note("Map source: datta07/INDIAN-SHAPEFILES, TAMIL NADU_DISTRICTS.geojson (MIT License; attribution is documented in MAP_DATA_ATTRIBUTION.md). Boundaries are simplified for display and contain mixed reference vintages (2011, 2019–20 and 2022). Directory counts are from the TNPCB directory published in September 2025, with status stated as of 31 August 2025; these are not facility locations or live authorisation records.")
+            source_note("Map source: datta07/INDIAN-SHAPEFILES, TAMIL NADU_DISTRICTS.geojson (MIT License; attribution is documented in MAP_DATA_ATTRIBUTION.md). Boundaries are simplified for display and contain mixed reference vintages (2011, 2019–20 and 2022). Directory counts are from the Tamil Nadu Pollution Control Board (TNPCB) directory published in September 2025, with status stated as of 31 August 2025; these are not facility locations or live authorisation records.")
         else:
             st.warning("The district boundary layer could not be loaded. Check data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson.")
 
@@ -1094,7 +1094,7 @@ elif page=="Tamil Nadu Overview":
                 y="District",
                 orientation="h",
                 color="Directory_Status",
-                title="Top 10 districts by TNPCB directory entries",
+                title="Top 10 districts by Tamil Nadu Pollution Control Board (TNPCB) directory entries",
                 color_discrete_map={"Listed entries": "#128078", "No directory entry": "#A8B8C5"},
                 labels={"Directory_Entries": "Directory entries", "District": "District", "Directory_Status": "Coverage"},
                 text="Directory_Entries",
@@ -1106,12 +1106,12 @@ elif page=="Tamil Nadu Overview":
             districts_with_entries = int((coverage["Directory_Entries"] > 0).sum())
             districts_without_entries = int((coverage["Directory_Entries"] == 0).sum())
             st.markdown(
-                f'<div class="insight-card"><div class="insight-label">Coverage reading</div><div class="insight-value">{districts_with_entries} of {len(coverage)} districts</div><div class="insight-detail">Have entries in the published TNPCB recycler directory. The other {districts_without_entries} have no entry in this particular directory; this does not establish that recycling activity is absent.</div></div>',
+                f'<div class="insight-card"><div class="insight-label">Coverage reading</div><div class="insight-value">{districts_with_entries} of {len(coverage)} districts</div><div class="insight-detail">Have entries in the published Tamil Nadu Pollution Control Board (TNPCB) recycler directory. The other {districts_without_entries} have no entry in this particular directory; this does not establish that recycling activity is absent.</div></div>',
                 unsafe_allow_html=True,
             )
             st.markdown("<br>", unsafe_allow_html=True)
             download_csv(coverage[["District", "Directory_Entries", "Directory_Status", "GDDP_Current_RsLakh", "Boundary_Reference_Year"]], "Download district coverage CSV", "tn_district_recycler_coverage.csv", "tn_coverage_download")
-            download_csv(rec, "Download TNPCB directory records", "tnpcb_recycler_directory.csv", "tn_recycler_directory_download")
+            download_csv(rec, "Download Tamil Nadu Pollution Control Board (TNPCB) directory records", "tnpcb_recycler_directory.csv", "tn_recycler_directory_download")
 
         with st.expander("View all 38 district coverage records"):
             st.dataframe(
@@ -1121,7 +1121,7 @@ elif page=="Tamil Nadu Overview":
             )
         st.caption("GDDP values are FY 2023–24 provisional, at current prices. They are an economic indicator and are not used as a proxy for e-waste generation.")
     else:
-        st.warning("The TNPCB directory, GDDP file or 38-district reference-point file could not be loaded. Check the repository data files.")
+        st.warning("The Tamil Nadu Pollution Control Board (TNPCB) directory, GDDP file or 38-district reference-point file could not be loaded. Check the repository data files.")
 
 elif page=="District Economic Analysis":
     st.header("Tamil Nadu District Economic Analysis")
@@ -1246,7 +1246,7 @@ elif page=="Recycler Network & Infrastructure":
             download_csv(coverage, "Download 38-district coverage", "tn_recycler_coverage_38_districts.csv", "network_coverage_download")
         with dl2:
             download_csv(rec, "Download recycler directory", "tnpcb_recycler_directory.csv", "network_directory_download")
-        source_note("TNPCB Recyclers Directory, published September 2025; status stated as of 31 August 2025. Directory entries are not a verified live count of currently authorised recyclers.")
+        source_note("Tamil Nadu Pollution Control Board (TNPCB) Recyclers Directory, published September 2025; status stated as of 31 August 2025. Directory entries are not a verified live count of currently authorised recyclers.")
 
 elif page=="Overview":
     total = float(inv.stock_kg.sum())
