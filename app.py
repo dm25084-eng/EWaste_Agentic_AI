@@ -1054,14 +1054,15 @@ elif page=="Tamil Nadu Overview":
                         "padding:2px 0 10px 0;'>Tamil Nadu · District recycler coverage</div>",
                         unsafe_allow_html=True,
                     )
-                    # Embed the rendered Folium HTML directly. The map is
-                    # display-only (district inspection uses the selector below),
-                    # so the bidirectional Streamlit-Folium component is unnecessary.
-                    st.components.v1.html(
-                        tn_map.get_root().render(),
+                    # Use Streamlit-Folium for reliable rendering inside Streamlit.
+                    # Keep the map display-only; district details are available below.
+                    st_folium(
+                        tn_map,
                         width=640,
                         height=640,
-                        scrolling=False,
+                        use_container_width=False,
+                        returned_objects=[],
+                        key="tn_folium_district_map",
                     )
                 st.caption(
                     "Districts with no Tamil Nadu Pollution Control Board (TNPCB) directory entry are grey; districts with entries "
