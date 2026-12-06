@@ -973,19 +973,29 @@ elif page=="Tamil Nadu Overview":
                 )
 
             max_entries = max(int(coverage["Directory_Entries"].max()), 1)
+            # Use a clean thematic map: no road labels or neighbouring-country
+            # basemap, so district boundaries and the data colours remain the focus.
             colour_scale = LinearColormap(
-                colors=["#E8F0F4", "#B7D4CE", "#4C9B8D", "#12685F"],
+                colors=["#EDF4FA", "#C6DBEF", "#6BAED6", "#2171B5", "#084594"],
                 vmin=0,
                 vmax=max_entries,
             )
             tn_map = folium.Map(
                 location=[10.75, 78.25],
                 zoom_start=7,
-                tiles="OpenStreetMap",
-                control_scale=True,
+                tiles=None,
+                control_scale=False,
                 prefer_canvas=True,
+                zoom_control=True,
+                scrollWheelZoom=False,
+                min_zoom=6,
+                max_zoom=9,
             )
-            folium.GeoJson(
+            tn_map.get_root().html.add_child(folium.Element(
+                "<style>.leaflet-container{background:#F4F7FB!important;}"
+                ".leaflet-control-attribution{font-size:9px;}</style>"
+            ))
+            district_layer = folium.GeoJson(
                 map_geojson,
                 name="Tamil Nadu districts",
                 style_function=lambda feature: {
@@ -993,13 +1003,13 @@ elif page=="Tamil Nadu Overview":
                         feature["properties"].get("Directory_Entries", 0)
                     ),
                     "color": "#FFFFFF",
-                    "weight": 1.4,
-                    "fillOpacity": 0.88,
+                    "weight": 1.8,
+                    "fillOpacity": 0.96,
                 },
                 highlight_function=lambda feature: {
                     "weight": 3,
-                    "color": "#173F5F",
-                    "fillOpacity": 0.96,
+                    "color": "#102B46",
+                    "fillOpacity": 1.0,
                 },
                 tooltip=folium.GeoJsonTooltip(
                     fields=["District", "Directory_Entries", "Directory_Status"],
@@ -1016,7 +1026,7 @@ elif page=="Tamil Nadu Overview":
             ).add_to(tn_map)
             colour_scale.caption = "TNPCB recycler-directory entries by district"
             colour_scale.add_to(tn_map)
-            folium.LayerControl(collapsed=True).add_to(tn_map)
+            tn_map.fit_bounds(district_layer.get_bounds(), padding=(24, 24), max_zoom=7)
 
             st_folium(
                 tn_map,
