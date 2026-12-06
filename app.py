@@ -980,16 +980,21 @@ elif page=="Tamil Nadu Overview":
                 vmin=0,
                 vmax=max_entries,
             )
+            from folium.plugins import Fullscreen
+
             tn_map = folium.Map(
                 location=[10.75, 78.25],
-                zoom_start=7,
+                zoom_start=8,
                 tiles=None,
-                control_scale=False,
+                width="100%",
+                height="820px",
+                control_scale=True,
                 prefer_canvas=True,
                 zoom_control=True,
-                scrollWheelZoom=False,
-                min_zoom=6,
-                max_zoom=9,
+                scrollWheelZoom=True,
+                dragging=True,
+                min_zoom=7,
+                max_zoom=11,
             )
             tn_map.get_root().html.add_child(folium.Element(
                 "<style>.leaflet-container{background:#F4F7FB!important;}"
@@ -1026,15 +1031,20 @@ elif page=="Tamil Nadu Overview":
             ).add_to(tn_map)
             colour_scale.caption = "TNPCB recycler-directory entries by district"
             colour_scale.add_to(tn_map)
-            tn_map.fit_bounds(district_layer.get_bounds(), padding=(24, 24), max_zoom=7)
+            tn_map.fit_bounds(district_layer.get_bounds(), padding=(8, 8), max_zoom=8)
+            Fullscreen(position="topleft", title="Expand map", title_cancel="Exit full screen").add_to(tn_map)
 
-            st_folium(
-                tn_map,
-                use_container_width=True,
-                height=620,
-                returned_objects=[],
-                key="tn_folium_district_map",
-            )
+            # Keep the map in a portrait-oriented central column so the long
+            # north-south state shape is easier to inspect and pan.
+            map_spacer_left, map_display, map_spacer_right = st.columns([0.12, 0.76, 0.12])
+            with map_display:
+                st_folium(
+                    tn_map,
+                    use_container_width=True,
+                    height=820,
+                    returned_objects=[],
+                    key="tn_folium_district_map",
+                )
 
 
             selected_map_district = st.selectbox(
