@@ -978,13 +978,19 @@ elif page=="Tamil Nadu Overview":
             tn_map = folium.Map(
                 location=[10.75, 78.25],
                 zoom_start=7,
-                tiles="OpenStreetMap",
+                tiles=None,
                 control_scale=True,
                 prefer_canvas=True,
                 width="100%",
                 height=760,
                 scrollWheelZoom=True,
             )
+            # Keep the map focused on Tamil Nadu only; do not show neighbouring states.
+            from branca.element import Element
+            tn_map.get_root().html.add_child(Element(
+                "<style>.leaflet-container { background: #F3F6FA !important; }</style>"
+            ))
+
             district_layer = folium.GeoJson(
                 map_geojson,
                 name="Tamil Nadu districts",
