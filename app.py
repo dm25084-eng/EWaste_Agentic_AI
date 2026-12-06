@@ -33,9 +33,12 @@ st.markdown("""
     color: var(--ink);
 }
 .block-container {
-    max-width: 1500px;
+    width: 100%;
+    max-width: none;
     padding-top: 1.2rem;
+    padding-right: clamp(1rem, 2vw, 2rem);
     padding-bottom: 2.5rem;
+    padding-left: clamp(1rem, 2vw, 2rem);
 }
 h1, h2, h3 {
     color: var(--navy);
@@ -51,24 +54,31 @@ h2 { margin-top: 1.1rem; }
 }
 .ewaste-hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
-    padding: 1.45rem 1.7rem 1.35rem;
-    margin: 0.1rem 0 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    min-height: 176px;
+    padding: 1.65rem clamp(1.25rem, 3vw, 2.7rem);
+    margin: 0.1rem 0 1.1rem;
     border-radius: 18px;
     color: #ffffff;
-    background: linear-gradient(115deg, #102b46 0%, #174d70 62%, #137a78 100%);
-    box-shadow: 0 10px 26px rgba(16, 43, 70, 0.13);
+    background: linear-gradient(108deg, #102b46 0%, #174d70 53%, #137a78 100%);
+    box-shadow: 0 12px 30px rgba(16, 43, 70, 0.15);
 }
 .ewaste-hero:after {
     content: "";
     position: absolute;
-    width: 260px;
-    height: 260px;
-    right: -85px;
-    top: -150px;
-    border: 1px solid rgba(255,255,255,0.15);
+    z-index: -1;
+    width: 360px;
+    height: 360px;
+    right: 2.5%;
+    top: -230px;
+    border: 1px solid rgba(255,255,255,0.17);
     border-radius: 50%;
-    box-shadow: 0 0 0 28px rgba(255,255,255,0.035), 0 0 0 58px rgba(255,255,255,0.025);
+    box-shadow: 0 0 0 34px rgba(255,255,255,0.035), 0 0 0 70px rgba(255,255,255,0.025), 0 0 0 108px rgba(255,255,255,0.018);
 }
 .ewaste-hero .eyebrow {
     color: #b9d8e6;
