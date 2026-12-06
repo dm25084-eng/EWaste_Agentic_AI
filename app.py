@@ -7,6 +7,8 @@ if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
+import plotly.io as pio
 from datetime import date
 from database.db import init_db, get_centres, add_stock_entry, table_df, connect, add_audit
 from services.workflows import generate_collection_plan, allocate_recyclers, generate_transport_plan, request_approval, record_delivery_update
@@ -355,6 +357,96 @@ hr {
         padding: 0.55rem;
     }
 }
+.breadcrumb-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    flex-wrap: wrap;
+    color: #71869a;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.025em;
+    padding: 0.15rem 0 0.55rem;
+}
+.breadcrumb-bar .crumb-current {
+    color: #1b536c;
+    font-weight: 800;
+}
+.source-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    background: #f4f8fb;
+    border: 1px solid #dfe8ef;
+    border-left: 3px solid #6d9bb2;
+    border-radius: 8px;
+    padding: 0.58rem 0.75rem;
+    color: #5b7084;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    margin: 0.65rem 0 0.95rem;
+}
+.source-note strong {
+    color: #365c75;
+    white-space: nowrap;
+}
+.insight-card {
+    min-height: 112px;
+    background: linear-gradient(145deg, #ffffff 0%, #f5f9fb 100%);
+    border: 1px solid #dce7ee;
+    border-radius: 13px;
+    padding: 0.95rem 1rem;
+    box-shadow: 0 4px 14px rgba(26, 55, 82, 0.04);
+}
+.insight-card .insight-label {
+    color: #678096;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin-bottom: 0.42rem;
+}
+.insight-card .insight-value {
+    color: #143b59;
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 0.25rem;
+}
+.insight-card .insight-detail {
+    color: #667d90;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+.portal-footer {
+    background: #102b46;
+    color: #d7e6ee;
+    border-radius: 14px;
+    padding: 1.05rem 1.25rem;
+    margin-top: 1.6rem;
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+.portal-footer strong {
+    color: #ffffff;
+    font-size: 0.9rem;
+}
+.portal-footer .footer-muted {
+    color: #a9c0ce;
+    margin-top: 0.22rem;
+}
+div[data-testid="stDownloadButton"] > button {
+    border-radius: 9px;
+    border: 1px solid #c8d9e5;
+    background: #ffffff;
+    color: #244e6b;
+    font-weight: 700;
+    min-height: 2.45rem;
+}
+div[data-testid="stDownloadButton"] > button:hover {
+    border-color: #128078;
+    color: #128078;
+}
 .small-note {
     color: var(--muted);
     font-size: 0.88rem;
@@ -378,8 +470,34 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-px.defaults.template = "plotly_white"
+portal_template = go.layout.Template(
+    layout=go.Layout(
+        font=dict(family="Aptos, Segoe UI, Arial, sans-serif", size=12, color="#29445b"),
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        margin=dict(l=38, r=24, t=68, b=42),
+        title=dict(font=dict(size=17, color="#173a55"), x=0.02, xanchor="left"),
+        xaxis=dict(
+            showgrid=False, zeroline=False, linecolor="#dce5ee",
+            tickfont=dict(color="#61788d"), title_font=dict(color="#36566e")
+        ),
+        yaxis=dict(
+            showgrid=True, gridcolor="#edf2f6", zeroline=False,
+            linecolor="#dce5ee", tickfont=dict(color="#61788d"),
+            title_font=dict(color="#36566e")
+        ),
+        legend=dict(
+            orientation="h", yanchor="bottom", y=1.02, x=0,
+            xanchor="left", title_text="", font=dict(size=11, color="#526b80")
+        ),
+        hoverlabel=dict(bgcolor="#102b46", bordercolor="#102b46", font=dict(color="#ffffff")),
+        colorway=["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#332288", "#999933"],
+    )
+)
+pio.templates["ewaste_portal"] = portal_template
+px.defaults.template = "ewaste_portal"
 px.defaults.color_discrete_sequence = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#332288", "#999933"]
+px.defaults.color_continuous_scale = ["#e9f2f5", "#91c4bd", "#128078", "#102b46"]
 
 # Section-wise navigation: website-style primary navigation with a
 # focused secondary navigation row for each section.
@@ -394,6 +512,7 @@ with st.container(key="primary_nav_shell"):
 
 section_pages = {
     "India Analysis": {
+        "Executive Overview": "Executive Overview",
         "National KPIs & Trends": "India E-Waste Analysis",
         "State-wise Comparison": "State-wise Comparison",
     },
@@ -434,13 +553,23 @@ section_descriptions = {
     "Live Operations": ("Reverse logistics workspace", "Record collections, monitor inventory and create planning proposals with compliance controls."),
     "System Monitor": ("Data and activity oversight", "Review operational audit records, stock movements and database tables."),
 }
+section_icons = {
+    "India Analysis": "🌐",
+    "Tamil Nadu": "📍",
+    "Live Operations": "🚚",
+    "System Monitor": "🧭",
+}
 section_order = ["India Analysis", "Tamil Nadu", "Live Operations", "System Monitor"]
 section_number = section_order.index(main_section) + 1
 section_title, section_description = section_descriptions[main_section]
 st.markdown(
+    f'<div class="breadcrumb-bar"><span>HOME</span><span>›</span><span>{section_icons[main_section]} {main_section}</span><span>›</span><span class="crumb-current">{selected_label}</span></div>',
+    unsafe_allow_html=True,
+)
+st.markdown(
     f"""<div class="section-heading">
       <div>
-        <div class="section-kicker">{main_section.upper()}</div>
+        <div class="section-kicker">{section_icons[main_section]} &nbsp; {main_section.upper()}</div>
         <h2>{section_title}</h2>
         <p>{section_description}</p>
       </div>
@@ -469,7 +598,136 @@ def load_public_csv(relative_path):
         return pd.DataFrame()
     return pd.read_csv(path)
 
-if page=="India E-Waste Analysis":
+
+def source_note(text):
+    st.markdown(
+        f'<div class="source-note"><strong>DATA SOURCE</strong><span>{text}</span></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def download_csv(dataframe, label, filename, key):
+    if dataframe is not None and not dataframe.empty:
+        st.download_button(
+            label,
+            data=dataframe.to_csv(index=False).encode("utf-8-sig"),
+            file_name=filename,
+            mime="text/csv",
+            key=key,
+            use_container_width=True,
+        )
+
+if page=="Executive Overview":
+    st.header("E-Waste Intelligence Overview")
+    st.caption("Executive snapshot of reported national e-waste figures and Tamil Nadu recycler-directory coverage.")
+
+    national = load_public_csv("data/processed/national/national_generation_recycling.csv")
+    states = load_public_csv("data/processed/national/state_ut_processing_5y.csv")
+    rec = load_public_csv("data/processed/tamil_nadu_recyclers/e_waste_recyclers.csv")
+    gddp = load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
+
+    if not national.empty:
+        latest = national.sort_values("Financial_Year").iloc[-1]
+        generated = float(latest["National_Ewaste_Generation_MT"])
+        recycled = float(latest["National_Ewaste_Recycled_MT"])
+        ratio = recycled / generated * 100 if generated else 0
+        gap = generated - recycled
+        st.markdown("#### India · National indicators")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("E-waste generated", f"{generated / 100000:,.2f} lakh MT", str(latest["Financial_Year"]))
+        k2.metric("E-waste recycled", f"{recycled / 100000:,.2f} lakh MT")
+        k3.metric("Recycled / generated", f"{ratio:.2f}%")
+        k4.metric("Generation–recycling gap", f"{gap / 100000:,.2f} lakh MT")
+        source_note("Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. The generation–recycling difference is a subtraction of reported quantities; it is not a measure of uncollected or illegally handled waste.")
+
+        trend = national.melt(
+            id_vars="Financial_Year",
+            value_vars=["National_Ewaste_Generation_MT", "National_Ewaste_Recycled_MT"],
+            var_name="Measure",
+            value_name="Quantity_MT",
+        )
+        trend["Measure"] = trend["Measure"].map({
+            "National_Ewaste_Generation_MT": "Generated",
+            "National_Ewaste_Recycled_MT": "Recycled",
+        })
+        national_fig = px.line(
+            trend, x="Financial_Year", y="Quantity_MT", color="Measure",
+            line_dash="Measure", symbol="Measure", markers=True,
+            title="India · E-waste generation and recycling trend",
+            labels={"Financial_Year": "Financial year", "Quantity_MT": "Quantity (MT)", "Measure": ""},
+            color_discrete_map={"Generated": "#0072B2", "Recycled": "#D55E00"},
+            line_dash_map={"Generated": "solid", "Recycled": "dash"},
+            symbol_map={"Generated": "circle", "Recycled": "square"},
+        )
+        national_fig.update_traces(line=dict(width=3), marker=dict(size=8))
+        national_fig.update_layout(height=370, hovermode="x unified", legend_title_text="")
+        st.plotly_chart(national_fig, use_container_width=True)
+
+    if not gddp.empty and not rec.empty:
+        clean_rec = rec.copy()
+        clean_rec["District_Clean"] = clean_rec["District_as_Published"].replace({
+            "Tiruvallur": "Thiruvallur",
+            "Tiruvannamalai": "Thiruvannamalai",
+        })
+        covered = clean_rec["District_Clean"].nunique()
+        total_districts = gddp["District"].nunique()
+        st.markdown("#### Tamil Nadu · District and recycler snapshot")
+        t1, t2, t3, t4 = st.columns(4)
+        t1.metric("Current districts", f"{total_districts}")
+        t2.metric("TNPCB directory entries", f"{len(rec)}", "Directory status as of 31 Aug 2025")
+        t3.metric("Districts with entries", f"{covered}")
+        t4.metric("Districts without entries", f"{max(total_districts - covered, 0)}")
+        source_note("TNPCB Recyclers Directory, published September 2025; status stated as of 31 August 2025. No listed entry does not prove that a district has no recycling activity.")
+
+    if not states.empty:
+        state_col = "FY2024_25_MT"
+        union_territories = {
+            "Andaman & Nicobar Island", "Chandigarh", "DNH & DD", "Delhi",
+            "Jammu & Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
+        }
+        state_ranked = states.loc[~states["State_UT"].isin(union_territories), ["State_UT", state_col]].copy()
+        state_ranked[state_col] = pd.to_numeric(state_ranked[state_col], errors="coerce")
+        state_ranked = state_ranked.dropna(subset=[state_col]).sort_values(state_col, ascending=False).reset_index(drop=True)
+        tn_row = state_ranked[state_ranked["State_UT"] == "Tamil Nadu"]
+        if not tn_row.empty:
+            tn_rank = int(tn_row.index[0]) + 1
+            top_peers = state_ranked[state_ranked["State_UT"] != "Tamil Nadu"].head(5)["State_UT"].tolist()
+            compare_names = top_peers + ["Tamil Nadu"]
+            compare = state_ranked[state_ranked["State_UT"].isin(compare_names)].copy()
+            compare["Comparison"] = compare["State_UT"].apply(
+                lambda x: "Tamil Nadu" if x == "Tamil Nadu" else "Five leading states"
+            )
+            compare = compare.sort_values(state_col, ascending=True)
+            compare_fig = px.bar(
+                compare, x=state_col, y="State_UT", orientation="h",
+                color="Comparison", text=state_col,
+                title="Tamil Nadu and five leading states · reported processing, FY 2024–25",
+                labels={state_col: "Reported processing (MT)", "State_UT": "State"},
+                color_discrete_map={"Five leading states": "#1D5B86", "Tamil Nadu": "#128078"},
+            )
+            compare_fig.update_traces(texttemplate="%{text:,.0f} MT", textposition="outside", cliponaxis=False)
+            compare_fig.update_layout(height=390, margin=dict(l=15, r=95, t=65, b=35), legend_title_text="")
+            st.plotly_chart(compare_fig, use_container_width=True)
+            st.markdown(
+                f'<div class="insight-card"><div class="insight-label">Tamil Nadu · FY 2024–25</div><div class="insight-value">Ranked {tn_rank} among states with reported values</div><div class="insight-detail">Reported e-waste processing: {float(tn_row.iloc[0][state_col]):,.2f} MT. This is a processing-quantity comparison, not a composite measure of e-waste management performance.</div></div>',
+                unsafe_allow_html=True,
+            )
+
+    dl1, dl2 = st.columns(2)
+    with dl1:
+        download_csv(national, "Download national KPI data", "india_national_ewaste_kpis.csv", "overview_national_download")
+    with dl2:
+        download_csv(states, "Download state-wise data", "india_state_processing.csv", "overview_state_download")
+
+    with st.expander("How to read this overview"):
+        st.markdown(
+            "- National figures show reported generation and recycling quantities.\n"
+            "- State figures show reported processing quantities, not generation.\n"
+            "- Tamil Nadu directory counts reflect the published TNPCB directory, not a live authorisation register.\n"
+            "- Live reverse-logistics values elsewhere in this dashboard are explicitly marked as simulated."
+        )
+
+elif page=="India E-Waste Analysis":
     st.header("India E-Waste Analysis")
     national=load_public_csv("data/processed/national/national_generation_recycling.csv")
     if not national.empty:
@@ -483,7 +741,8 @@ if page=="India E-Waste Analysis":
         k2.metric("E-waste recycled", f"{recycled/100000:,.2f} lakh MT")
         k3.metric("Recycled / generated", f"{ratio:.2f}%")
         k4.metric("Generation–recycling gap", f"{gap/100000:,.2f} lakh MT")
-        st.caption("Source: Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. The difference is a simple subtraction, not a measure of uncollected or illegally handled waste.")
+        source_note("Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. The difference is a simple subtraction, not a measure of uncollected or illegally handled waste.")
+        download_csv(national, "Download national data CSV", "national_generation_recycling.csv", "national_page_download")
         st.subheader("National generation and recycling trend")
         trend=national.melt(id_vars="Financial_Year",value_vars=["National_Ewaste_Generation_MT","National_Ewaste_Recycled_MT"],var_name="Measure",value_name="Quantity_MT")
         trend["Measure"]=trend["Measure"].map({"National_Ewaste_Generation_MT":"Generated","National_Ewaste_Recycled_MT":"Recycled"})
@@ -524,6 +783,7 @@ elif page=="State-wise Comparison":
         plot[col]=pd.to_numeric(plot[col],errors="coerce")
         plot=plot.dropna(subset=[col]).sort_values(col,ascending=False)
         st.metric("States / UTs with reported values",f"{len(plot)}",f"FY {year_label}")
+        source_note("Source: Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. A dash means information was not provided; it is not treated as zero.")
         st.plotly_chart(px.bar(plot.head(15),x=col,y="State_UT",orientation="h",title=f"Top 15 states/UTs by reported e-waste processing — FY {year_label}",labels={col:"Reported processing (MT)","State_UT":"State / UT"}),use_container_width=True)
 
         st.markdown("---")
@@ -655,46 +915,203 @@ elif page=="State-wise Comparison":
             st.warning(f"Tamil Nadu has no reported processing value for FY {year_label}, so a state ranking cannot be calculated for that year.")
 
         st.caption("A dash in the source means information was not provided. It is not treated as zero. Values are reported processing quantities, not e-waste generation or a measure of recycling efficiency.")
+        download_csv(comparison_table if "comparison_table" in locals() else plot, "Download selected state comparison", "state_processing_comparison.csv", "state_compare_download")
+        download_csv(states, "Download all state / UT records", "state_ut_processing_5y.csv", "state_all_download")
         with st.expander("View all state / UT records"):
             st.dataframe(states,use_container_width=True,hide_index=True)
 
 elif page=="Tamil Nadu Overview":
     st.header("Tamil Nadu E-Waste Overview")
-    rec=load_public_csv("data/processed/tamil_nadu_recyclers/e_waste_recyclers.csv")
-    gddp=load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
-    counts=rec.copy()
-    if not counts.empty:
-        counts["District_Clean"]=counts["District_as_Published"].replace({"Tiruvallur":"Thiruvallur","Tiruvannamalai":"Thiruvannamalai"})
-        district_counts=counts.groupby("District_Clean").size().reset_index(name="Recycler_Directory_Entries")
-        districts=sorted(gddp["District"].dropna().unique()) if not gddp.empty else []
-        covered=district_counts["District_Clean"].nunique()
-        k1,k2,k3,k4=st.columns(4)
-        k1.metric("Current districts",len(districts))
-        k2.metric("TNPCB directory entries",len(rec))
-        k3.metric("Districts with entries",covered)
-        k4.metric("Districts without entries",max(len(districts)-covered,0))
-        st.caption("Recycler directory entries are from the TNPCB directory published in September 2025, with status stated as of 31 August 2025. Directory coverage does not establish current authorisation or prove absence of recycling activity in other districts.")
-        st.subheader("District-wise recycler directory entries")
-        st.plotly_chart(px.bar(district_counts.sort_values("Recycler_Directory_Entries",ascending=False),x="District_Clean",y="Recycler_Directory_Entries",title="Listed recycler entries by district",labels={"District_Clean":"District","Recycler_Directory_Entries":"Directory entries"}),use_container_width=True)
-        st.dataframe(district_counts.sort_values("Recycler_Directory_Entries",ascending=False),use_container_width=True,hide_index=True)
+    rec = load_public_csv("data/processed/tamil_nadu_recyclers/e_waste_recyclers.csv")
+    gddp = load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
+    coords = load_public_csv("data/processed/tamil_nadu/district_map_reference_points.csv")
+
+    if not rec.empty and not gddp.empty and not coords.empty:
+        clean_rec = rec.copy()
+        clean_rec["District_Clean"] = clean_rec["District_as_Published"].replace({
+            "Tiruvallur": "Thiruvallur",
+            "Tiruvannamalai": "Thiruvannamalai",
+        })
+        district_counts = clean_rec.groupby("District_Clean").size().reset_index(name="Directory_Entries")
+        latest_gddp_col = "GDDP_Current_RsLakh_2023-24_Provisional"
+        coverage = gddp[["District", latest_gddp_col]].merge(
+            district_counts, left_on="District", right_on="District_Clean", how="left"
+        ).merge(coords, on="District", how="left")
+        coverage["Directory_Entries"] = coverage["Directory_Entries"].fillna(0).astype(int)
+        coverage["Directory_Status"] = coverage["Directory_Entries"].apply(
+            lambda value: "Listed entries" if value > 0 else "No directory entry"
+        )
+        coverage["Map_Marker_Size"] = 8 + coverage["Directory_Entries"] * 1.35
+        coverage["GDDP_Current_RsLakh"] = pd.to_numeric(coverage[latest_gddp_col], errors="coerce")
+
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Current districts", f"{gddp['District'].nunique()}")
+        k2.metric("TNPCB directory entries", f"{len(rec)}")
+        k3.metric("Districts with entries", f"{int((coverage['Directory_Entries'] > 0).sum())}")
+        k4.metric("Districts without entries", f"{int((coverage['Directory_Entries'] == 0).sum())}")
+
+        st.subheader("District reference map · recycler-directory coverage")
+        map_fig = px.scatter_geo(
+            coverage,
+            lat="Latitude",
+            lon="Longitude",
+            color="Directory_Status",
+            size="Map_Marker_Size",
+            size_max=25,
+            hover_name="District",
+            hover_data={
+                "Directory_Entries": ":d",
+                "GDDP_Current_RsLakh": ":,.0f",
+                "Boundary_Reference_Year": True,
+                "Latitude": False,
+                "Longitude": False,
+                "Map_Marker_Size": False,
+                "Directory_Status": False,
+            },
+            color_discrete_map={
+                "Listed entries": "#128078",
+                "No directory entry": "#A8B8C5",
+            },
+            projection="mercator",
+            title="Tamil Nadu · 38 district reference points",
+            labels={
+                "Directory_Entries": "TNPCB directory entries",
+                "GDDP_Current_RsLakh": "GDDP, FY 2023–24 (₹ lakh)",
+                "Directory_Status": "Directory coverage",
+                "Boundary_Reference_Year": "Boundary reference",
+            },
+        )
+        map_fig.update_geos(
+            fitbounds="locations",
+            visible=False,
+            showland=True,
+            landcolor="#F0F5F7",
+            showcoastlines=True,
+            coastlinecolor="#C6D7E1",
+            bgcolor="rgba(0,0,0,0)",
+        )
+        map_fig.update_traces(marker=dict(line=dict(color="#ffffff", width=1.2), opacity=0.92))
+        map_fig.update_layout(height=540, margin=dict(l=10, r=10, t=65, b=10), legend_title_text="")
+        st.plotly_chart(map_fig, use_container_width=True)
+        source_note("Map markers are approximate district-polygon centroids, not recycler-facility locations. The source boundary file contains mixed reference vintages (2011, 2019–20 and 2022), shown in the hover details. Directory counts are based on the TNPCB directory published in September 2025, with status stated as of 31 August 2025.")
+
+        st.subheader("Recycler-directory concentration")
+        left, right = st.columns([1.2, 0.8])
+        with left:
+            coverage_chart = px.bar(
+                coverage.sort_values("Directory_Entries", ascending=True),
+                x="Directory_Entries",
+                y="District",
+                orientation="h",
+                color="Directory_Status",
+                title="Directory entries across all 38 districts",
+                color_discrete_map={"Listed entries": "#128078", "No directory entry": "#A8B8C5"},
+                labels={"Directory_Entries": "Directory entries", "District": "District", "Directory_Status": "Coverage"},
+            )
+            coverage_chart.update_layout(height=690, legend_title_text="")
+            st.plotly_chart(coverage_chart, use_container_width=True)
+        with right:
+            st.markdown(
+                '<div class="insight-card"><div class="insight-label">Coverage reading</div><div class="insight-value">11 of 38 districts</div><div class="insight-detail">Have entries in the published TNPCB recycler directory. The other 27 have no entry in this particular directory; this does not establish that recycling activity is absent.</div></div>',
+                unsafe_allow_html=True,
+            )
+            st.markdown("<br>", unsafe_allow_html=True)
+            download_csv(coverage[["District", "Directory_Entries", "Directory_Status", "GDDP_Current_RsLakh", "Boundary_Reference_Year"]], "Download district coverage CSV", "tn_district_recycler_coverage.csv", "tn_coverage_download")
+            download_csv(rec, "Download TNPCB directory records", "tnpcb_recycler_directory.csv", "tn_recycler_directory_download")
+
+        st.subheader("District coverage data")
+        st.dataframe(
+            coverage[["District", "Directory_Entries", "Directory_Status", "GDDP_Current_RsLakh", "Boundary_Reference_Year"]].sort_values(["Directory_Entries", "District"], ascending=[False, True]),
+            use_container_width=True,
+            hide_index=True,
+        )
+        st.caption("GDDP values are FY 2023–24 provisional, at current prices. They are an economic indicator and are not used as a proxy for e-waste generation.")
+    else:
+        st.warning("The TNPCB directory, GDDP file or 38-district reference-point file could not be loaded. Check the repository data files.")
 
 elif page=="District Economic Analysis":
     st.header("Tamil Nadu District Economic Analysis")
     st.markdown("**GDDP = Gross District Domestic Product.** It measures the value of goods and services produced within a district during a financial year.")
-    gddp=load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
+    gddp = load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
     if not gddp.empty:
-        metric=st.radio("Gross District Domestic Product (GDDP) measure",["Current prices","Constant prices (2011–12 base)"],horizontal=True)
-        prefix="GDDP_Current_RsLakh_" if metric=="Current prices" else "GDDP_Constant2011_12_RsLakh_"
-        year_cols={"2020–21":prefix+"2020-21","2021–22":prefix+"2021-22","2022–23":prefix+"2022-23","2023–24 (provisional)":prefix+"2023-24_Provisional"}
-        year=st.selectbox("Financial year",list(year_cols.keys()),index=3)
-        col=year_cols[year]
-        gddp[col]=pd.to_numeric(gddp[col],errors="coerce")
-        ranked=gddp[["District",col,"Data_Status"]].dropna().sort_values(col,ascending=False)
-        top=ranked.head(10)
-        st.metric("Districts in dataset",gddp["District"].nunique(),"38-district series")
-        st.plotly_chart(px.bar(top.sort_values(col),x=col,y="District",orientation="h",title=f"Top 10 districts by GDDP — {year}",labels={col:"GDDP (₹ lakh)","District":"District"}),use_container_width=True)
-        st.dataframe(ranked,use_container_width=True,hide_index=True)
-        st.caption("FY 2023–24 figures are provisional. Current-price and constant-price series are shown separately; constant prices use the 2011–12 base year. Historical 32-district data is not merged into this 38-district series.")
+        metric = st.radio(
+            "Gross District Domestic Product (GDDP) measure",
+            ["Current prices", "Constant prices (2011–12 base)"],
+            horizontal=True,
+            key="gddp_measure",
+        )
+        prefix = "GDDP_Current_RsLakh_" if metric == "Current prices" else "GDDP_Constant2011_12_RsLakh_"
+        year_cols = {
+            "2020–21": prefix + "2020-21",
+            "2021–22": prefix + "2021-22",
+            "2022–23": prefix + "2022-23",
+            "2023–24 (provisional)": prefix + "2023-24_Provisional",
+        }
+        for value_col in year_cols.values():
+            gddp[value_col] = pd.to_numeric(gddp[value_col], errors="coerce")
+
+        districts = sorted(gddp["District"].dropna().unique().tolist())
+        selected_district = st.selectbox(
+            "Select a district for its economic profile",
+            districts,
+            index=districts.index("Chennai") if "Chennai" in districts else 0,
+            key="gddp_district_profile",
+        )
+        selected_row = gddp.loc[gddp["District"] == selected_district].iloc[0]
+        latest_label = list(year_cols.keys())[-1]
+        latest_col = year_cols[latest_label]
+        previous_col = year_cols[list(year_cols.keys())[-2]]
+        latest_value = float(selected_row[latest_col])
+        previous_value = float(selected_row[previous_col])
+        growth = ((latest_value / previous_value) - 1) * 100 if previous_value else float("nan")
+        ranked = gddp[["District", latest_col, "Data_Status"]].dropna().sort_values(latest_col, ascending=False).reset_index(drop=True)
+        selected_rank = int(ranked.index[ranked["District"] == selected_district][0]) + 1
+
+        st.markdown(f"#### {selected_district} · district profile")
+        p1, p2, p3 = st.columns(3)
+        p1.metric(f"GDDP · {latest_label}", f"₹{latest_value / 100:,.2f} crore")
+        p2.metric("Change from previous year", f"{growth:+.2f}%" if pd.notna(growth) else "—")
+        p3.metric("District rank", f"{selected_rank} of {len(ranked)}")
+
+        profile = pd.DataFrame({
+            "Financial_Year": list(year_cols.keys()),
+            "GDDP_RsLakh": [float(selected_row[value_col]) for value_col in year_cols.values()],
+        })
+        profile_fig = px.line(
+            profile,
+            x="Financial_Year",
+            y="GDDP_RsLakh",
+            markers=True,
+            title=f"{selected_district} · GDDP trend ({metric.lower()})",
+            labels={"Financial_Year": "Financial year", "GDDP_RsLakh": "GDDP (₹ lakh)"},
+            color_discrete_sequence=["#128078"],
+        )
+        profile_fig.update_traces(line=dict(width=3), marker=dict(size=9))
+        profile_fig.update_layout(height=350, showlegend=False)
+        st.plotly_chart(profile_fig, use_container_width=True)
+
+        st.subheader(f"Top 10 districts · {latest_label}")
+        top = ranked.head(10).sort_values(latest_col, ascending=True)
+        rank_fig = px.bar(
+            top,
+            x=latest_col,
+            y="District",
+            orientation="h",
+            title=f"Highest GDDP districts · {metric.lower()}",
+            labels={latest_col: "GDDP (₹ lakh)", "District": "District"},
+            color_discrete_sequence=["#1D5B86"],
+        )
+        rank_fig.update_layout(height=460, showlegend=False)
+        st.plotly_chart(rank_fig, use_container_width=True)
+
+        st.subheader("Full district ranking")
+        st.dataframe(ranked, use_container_width=True, hide_index=True)
+        exp1, exp2 = st.columns(2)
+        with exp1:
+            download_csv(ranked, "Download district ranking", "tn_district_gddp_ranking.csv", "gddp_ranking_download")
+        with exp2:
+            download_csv(profile, "Download selected district trend", f"{selected_district.lower().replace(' ', '_')}_gddp_trend.csv", "gddp_profile_download")
+        source_note("Source: Tamil Nadu district GDDP dataset included in this project. FY 2023–24 is provisional. Current-price and constant-price series are kept separate; the constant-price series uses a 2011–12 base year. Historical 32-district data is not merged into the current 38-district series.")
 
 elif page=="Recycler Network & Infrastructure":
     st.header("Tamil Nadu Recycler Network & Infrastructure Gaps")
@@ -715,16 +1132,82 @@ elif page=="Recycler Network & Infrastructure":
         st.subheader("Directory records")
         st.dataframe(rec[["Serial_No","Recycler_Name_as_Published","District_as_Published","Registered_Address_as_Published","Current_Authorisation_Verified","Notes"]],use_container_width=True,hide_index=True)
         st.warning("This is a directory-based coverage analysis, not a verified live map of authorised facilities. Current authorisation, operating status, capacity and exact coordinates are not established by this dataset.")
+        dl1, dl2 = st.columns(2)
+        with dl1:
+            download_csv(coverage, "Download 38-district coverage", "tn_recycler_coverage_38_districts.csv", "network_coverage_download")
+        with dl2:
+            download_csv(rec, "Download recycler directory", "tnpcb_recycler_directory.csv", "network_directory_download")
+        source_note("TNPCB Recyclers Directory, published September 2025; status stated as of 31 August 2025. Directory entries are not a verified live count of currently authorised recyclers.")
 
 elif page=="Overview":
-    total=float(inv.stock_kg.sum()); cap=float(inv.capacity_kg.sum()); breaches=int((inv.status=="BREACH").sum())
-    trips=table_df("SELECT COUNT(*) n FROM transport_trips").iloc[0,0]
-    c1,c2,c3,c4=st.columns(4); c1.metric("Current stock",f"{total:,.0f} kg"); c2.metric("Storage capacity",f"{cap:,.0f} kg"); c3.metric("Network utilisation",f"{total/cap*100:.1f}%" if cap else "—"); c4.metric("Centres over capacity",breaches)
-    st.subheader("Collection centre status")
-    st.dataframe(inv[["centre_id","centre_name","stock_kg","capacity_kg","utilisation_pct","status"]],use_container_width=True,hide_index=True)
-    st.plotly_chart(px.bar(inv,x="centre_name",y="utilisation_pct",color="status",title="Storage utilisation by centre",text_auto=".1f"),use_container_width=True)
+    total = float(inv.stock_kg.sum())
+    capacity = float(inv.capacity_kg.sum())
+    utilisation = total / capacity * 100 if capacity else 0.0
+    normal_count = int((inv["status"] == "NORMAL").sum())
+    warning_count = int((inv["status"] == "WARNING").sum())
+    breach_count = int((inv["status"] == "BREACH").sum())
+    trips_df = table_df(
+        "SELECT trip_id,centre_id,recycler_name,quantity_kg,compliance_status,dispatch_status,approval_status,delivery_status,data_status FROM transport_trips ORDER BY created_at DESC"
+    )
+    blocked_count = 0
+    pending_review_count = 0
+    if not trips_df.empty:
+        blocked_count = int((trips_df["dispatch_status"].astype(str) != "AUTHORISED").sum())
+        pending_review_count = int(trips_df["approval_status"].astype(str).str.contains("PENDING", case=False, na=False).sum())
+
+    st.markdown("#### Live operations · network status")
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Current inventory", f"{total:,.0f} kg")
+    c2.metric("Combined capacity", f"{capacity:,.0f} kg")
+    c3.metric("Network utilisation", f"{utilisation:.1f}%")
+    c4.metric("Dispatch proposals not authorised", f"{blocked_count}")
+
+    s1, s2, s3, s4 = st.columns(4)
+    s1.metric("Normal centres", normal_count)
+    s2.metric("Warning centres", warning_count)
+    s3.metric("Capacity breaches", breach_count)
+    s4.metric("Pending human reviews", pending_review_count)
+
+    if breach_count:
+        st.error(f"{breach_count} simulated collection centre(s) currently exceed their stated storage capacity.")
+    if blocked_count:
+        st.warning(f"{blocked_count} transport proposal(s) remain blocked or unauthorised. The dashboard does not permit dispatch while recycler authorisation and operational data remain unverified.")
+
+    st.subheader("Collection-centre capacity")
+    utilisation_fig = px.bar(
+        inv.sort_values("utilisation_pct", ascending=False),
+        x="centre_name",
+        y="utilisation_pct",
+        color="status",
+        title="Storage utilisation by collection centre",
+        text_auto=".1f",
+        color_discrete_map={"NORMAL": "#128078", "WARNING": "#E69F00", "BREACH": "#C44536"},
+        category_orders={"status": ["NORMAL", "WARNING", "BREACH"]},
+        labels={"centre_name": "Collection centre", "utilisation_pct": "Capacity utilisation (%)", "status": "Status"},
+    )
+    utilisation_fig.add_hline(y=100, line_dash="dash", line_color="#C44536", annotation_text="100% capacity")
+    utilisation_fig.update_layout(height=390, showlegend=True, legend_title_text="")
+    st.plotly_chart(utilisation_fig, use_container_width=True)
+
+    left, right = st.columns([1.15, 0.85])
+    with left:
+        st.subheader("Centre-level inventory")
+        inventory_view = inv[["centre_id", "centre_name", "stock_kg", "capacity_kg", "utilisation_pct", "status"]].copy()
+        st.dataframe(inventory_view, use_container_width=True, hide_index=True)
+        download_csv(inventory_view, "Download inventory status", "simulated_centre_inventory.csv", "ops_inventory_download")
+    with right:
+        st.subheader("Transport and review queue")
+        if trips_df.empty:
+            st.info("No transport proposals have been generated yet.")
+        else:
+            st.dataframe(trips_df.head(12), use_container_width=True, hide_index=True)
+            download_csv(trips_df, "Download transport proposals", "simulated_transport_proposals.csv", "ops_trips_download")
+        st.caption("All operating balances, recycler capacity and fleet information shown in this section are academic simulation data.")
+
     st.subheader("Recent operational activity")
-    st.dataframe(table_df("SELECT created_at,action,entity_type,entity_id,details,actor FROM audit_log ORDER BY audit_id DESC LIMIT 15"),use_container_width=True,hide_index=True)
+    audit_view = table_df("SELECT created_at,action,entity_type,entity_id,details,actor FROM audit_log ORDER BY audit_id DESC LIMIT 15")
+    st.dataframe(audit_view, use_container_width=True, hide_index=True)
+    download_csv(audit_view, "Download recent audit activity", "recent_operations_audit.csv", "ops_audit_download")
 
 elif page=="Add Collection Entry":
     st.subheader("Record incoming e-waste collection")
@@ -885,5 +1368,11 @@ elif page=="Audit & Database":
     st.subheader("Database tables")
     st.dataframe(table_df("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"),use_container_width=True,hide_index=True)
 
-st.markdown("---")
-st.caption("Control rule: LLM recommendations and email requests never grant dispatch permission. Simulated recycler authorisation remains unverified; real dispatch is not enabled.")
+st.markdown("""
+<div class="portal-footer">
+  <strong>♻️ E-Waste Reverse Logistics Control Tower</strong>
+  <div class="footer-muted">India e-waste indicators · Tamil Nadu district intelligence · Reverse logistics planning · Multi-LLM decision support</div>
+  <div class="footer-muted">Public-data reporting periods differ by source. Operational centre, recycler-capacity, vehicle and transport figures are academic simulation data.</div>
+  <div>Control rule: LLM recommendations and email requests never grant dispatch permission. Unverified recycler authorisation keeps real dispatch disabled.</div>
+</div>
+""", unsafe_allow_html=True)
