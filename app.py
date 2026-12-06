@@ -951,82 +951,81 @@ elif page=="Tamil Nadu Overview":
         st.subheader("District map · recycler-directory coverage")
         boundary_geojson = load_geojson("data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson")
         if boundary_geojson:
-            # Draw every district directly from its GeoJSON polygon rings.
-            # This avoids feature-id matching differences between Plotly versions.
+            # Use Leaflet/Folium for district polygons. Each GeoJSON feature is
+            # rendered as its own polygon, avoiding the incomplete Plotly geo layer.
+            import folium
+            from streamlit_folium import st_folium
+            from branca.colormap import LinearColormap
+
             district_values = coverage.set_index("District").to_dict("index")
-            map_fig = go.Figure()
-            colour_scale = ["#E8F0F4", "#B7D4CE", "#4C9B8D", "#12685F"]
-            max_entries = max(int(coverage["Directory_Entries"].max()), 1)
-
-            for feature in boundary_geojson.get("features", []):
+            map_geojson = json.loads(json.dumps(boundary_geojson))
+            for feature in map_geojson.get("features", []):
                 district_name = feature.get("properties", {}).get("District")
-                if district_name not in district_values:
-                    continue
+                district_row = district_values.get(district_name, {})
+                feature.setdefault("properties", {})["Directory_Entries"] = int(
+                    district_row.get("Directory_Entries", 0)
+                )
+                feature["properties"]["Directory_Status"] = district_row.get(
+                    "Directory_Status", "No directory entry"
+                )
+                feature["properties"]["GDDP_Current_RsLakh"] = float(
+                    district_row.get("GDDP_Current_RsLakh", 0) or 0
+                )
 
-                district_row = district_values[district_name]
-                entry_count = int(district_row["Directory_Entries"])
-                scale_position = min(entry_count / max_entries, 1.0)
-                scale_index = min(int(scale_position * (len(colour_scale) - 1)), len(colour_scale) - 1)
-                district_colour = colour_scale[scale_index]
-                geometry = feature.get("geometry") or {}
-                geometry_type = geometry.get("type")
-                coordinates = geometry.get("coordinates", [])
-
-                if geometry_type == "Polygon":
-                    polygons = [coordinates]
-                elif geometry_type == "MultiPolygon":
-                    polygons = coordinates
-                else:
-                    polygons = []
-
-                for polygon in polygons:
-                    if not polygon:
-                        continue
-                    # First ring is the district exterior; inner rings are holes.
-                    exterior = polygon[0]
-                    if len(exterior) < 4:
-                        continue
-                    map_fig.add_trace(go.Scattergeo(
-                        lon=[point[0] for point in exterior],
-                        lat=[point[1] for point in exterior],
-                        mode="lines",
-                        fill="toself",
-                        fillcolor=district_colour,
-                        line=dict(color="#FFFFFF", width=1.25),
-                        name=district_name,
-                        showlegend=False,
-                        customdata=[[district_name, entry_count, district_row["Directory_Status"]]] * len(exterior),
-                        hovertemplate=(
-                            "<b>%{customdata[0]}</b><br>"
-                            "TNPCB directory entries: %{customdata[1]}<br>"
-                            "Directory status: %{customdata[2]}"
-                            "<extra></extra>"
-                        ),
-                    ))
-
-            map_fig.update_geos(
-                projection_type="mercator",
-                lonaxis_range=[75.8, 80.7],
-                lataxis_range=[7.5, 13.8],
-                visible=False,
-                showframe=False,
-                showcountries=False,
-                showcoastlines=False,
-                showland=False,
-                bgcolor="#F7FAFC",
+            max_entries = max(int(coverage["Directory_Entries"].max()), 1)
+            colour_scale = LinearColormap(
+                colors=["#E8F0F4", "#B7D4CE", "#4C9B8D", "#12685F"],
+                vmin=0,
+                vmax=max_entries,
             )
-            map_fig.update_layout(
-                title="Tamil Nadu · TNPCB recycler-directory entries by district",
-                height=650,
-                margin=dict(l=10, r=10, t=65, b=10),
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                geo=dict(
-                    center=dict(lon=78.25, lat=10.75),
-                    domain=dict(x=[0.12, 0.88], y=[0.02, 0.98]),
+            tn_map = folium.Map(
+                location=[10.75, 78.25],
+                zoom_start=7,
+                tiles="CartoDB positron",
+                control_scale=True,
+                prefer_canvas=True,
+            )
+            folium.GeoJson(
+                map_geojson,
+                name="Tamil Nadu districts",
+                style_function=lambda feature: {
+                    "fillColor": colour_scale(
+                        feature["properties"].get("Directory_Entries", 0)
+                    ),
+                    "color": "#FFFFFF",
+                    "weight": 1.4,
+                    "fillOpacity": 0.88,
+                },
+                highlight_function=lambda feature: {
+                    "weight": 3,
+                    "color": "#173F5F",
+                    "fillOpacity": 0.96,
+                },
+                tooltip=folium.GeoJsonTooltip(
+                    fields=["District", "Directory_Entries", "Directory_Status"],
+                    aliases=["District", "TNPCB directory entries", "Directory status"],
+                    sticky=True,
+                    localize=True,
                 ),
+                popup=folium.GeoJsonPopup(
+                    fields=["District", "Directory_Entries", "Directory_Status"],
+                    aliases=["District", "TNPCB directory entries", "Directory status"],
+                    localize=True,
+                ),
+                smooth_factor=0.5,
+            ).add_to(tn_map)
+            colour_scale.caption = "TNPCB recycler-directory entries by district"
+            colour_scale.add_to(tn_map)
+            folium.LayerControl(collapsed=True).add_to(tn_map)
+
+            st_folium(
+                tn_map,
+                use_container_width=True,
+                height=620,
+                returned_objects=[],
+                key="tn_folium_district_map",
             )
-            st.plotly_chart(map_fig, use_container_width=True)
+
 
             selected_map_district = st.selectbox(
                 "Inspect a district",
