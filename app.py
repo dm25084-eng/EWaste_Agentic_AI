@@ -983,17 +983,19 @@ elif page=="Tamil Nadu Overview":
         )
         map_fig.update_geos(
             fitbounds="locations",
-            visible=False,
+            showframe=False,
             showland=True,
             landcolor="#F0F5F7",
             showcoastlines=True,
             coastlinecolor="#C6D7E1",
+            showcountries=False,
+            showlakes=False,
             bgcolor="rgba(0,0,0,0)",
         )
         map_fig.update_traces(marker=dict(line=dict(color="#ffffff", width=1.2), opacity=0.92))
         map_fig.update_layout(height=540, margin=dict(l=10, r=10, t=65, b=10), legend_title_text="")
         st.plotly_chart(map_fig, use_container_width=True)
-        source_note("Map markers are approximate district-polygon centroids, not recycler-facility locations. The source boundary file contains mixed reference vintages (2011, 2019–20 and 2022), shown in the hover details. Directory counts are based on the TNPCB directory published in September 2025, with status stated as of 31 August 2025.")
+        source_note("Map source: datta07/INDIAN-SHAPEFILES, TAMIL NADU_DISTRICTS.geojson. Markers are approximate district-polygon centroids, not recycler-facility locations. The source boundary file contains mixed reference vintages (2011, 2019–20 and 2022), shown in hover details. Directory counts are based on the TNPCB directory published in September 2025, with status stated as of 31 August 2025.")
 
         st.subheader("Recycler-directory concentration")
         left, right = st.columns([1.2, 0.8])
