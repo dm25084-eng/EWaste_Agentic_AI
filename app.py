@@ -16,21 +16,242 @@ from services.llm_service import run_all
 st.set_page_config(page_title="E-Waste Reverse Logistics Control Tower",page_icon="♻️",layout="wide")
 init_db()
 
-st.markdown("""<style>
-.stApp{background:#f4f7fb;color:#17324d}.block-container{padding-top:1.4rem;max-width:1500px}
-[data-testid="stMetric"]{background:#fff;border:1px solid #dce6f0;padding:16px;border-radius:12px}
-section[data-testid="stSidebar"]{background:#eaf1f8}
-.stRadio > div[role="radiogroup"]{gap:0.45rem;flex-wrap:wrap}
-.stRadio > div[role="radiogroup"] label{background:#e7eef6;border:1px solid #d4dfeb;border-radius:9px;padding:0.48rem 0.85rem;color:#244766}
-.stRadio > div[role="radiogroup"] label:has(input:checked){background:#d5e7f7;border:1px solid #6d9fc8;color:#173b5e;font-weight:700}
-.stRadio > div[role="radiogroup"] label p{color:inherit}
-div.stButton>button{border-radius:8px;font-weight:600;min-height:2.5rem}
-.small-note{color:#61758a;font-size:0.88rem}
-</style>""",unsafe_allow_html=True)
+st.markdown("""
+<style>
+:root {
+    --navy: #102b46;
+    --blue: #1d5b86;
+    --teal: #128078;
+    --ink: #20384f;
+    --muted: #64788d;
+    --line: #dce5ee;
+    --surface: #ffffff;
+    --canvas: #f2f6fa;
+}
+.stApp {
+    background: var(--canvas);
+    color: var(--ink);
+}
+.block-container {
+    max-width: 1500px;
+    padding-top: 1.2rem;
+    padding-bottom: 2.5rem;
+}
+h1, h2, h3 {
+    color: var(--navy);
+    letter-spacing: -0.025em;
+}
+h2 { margin-top: 1.1rem; }
+[data-testid="stSidebar"] {
+    background: #e8eff6;
+    border-right: 1px solid #d5e0ea;
+}
+[data-testid="stSidebar"] h3 {
+    color: var(--navy);
+}
+.ewaste-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 1.45rem 1.7rem 1.35rem;
+    margin: 0.1rem 0 1rem;
+    border-radius: 18px;
+    color: #ffffff;
+    background: linear-gradient(115deg, #102b46 0%, #174d70 62%, #137a78 100%);
+    box-shadow: 0 10px 26px rgba(16, 43, 70, 0.13);
+}
+.ewaste-hero:after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: -85px;
+    top: -150px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgba(255,255,255,0.035), 0 0 0 58px rgba(255,255,255,0.025);
+}
+.ewaste-hero .eyebrow {
+    color: #b9d8e6;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 0.45rem;
+}
+.ewaste-hero h1 {
+    color: #ffffff;
+    font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+    line-height: 1.15;
+    font-weight: 800;
+    margin: 0 0 0.45rem;
+}
+.ewaste-hero p {
+    color: #d9e8f0;
+    font-size: 0.94rem;
+    margin: 0;
+}
+.simulation-banner {
+    border: 1px solid #efd49c;
+    border-left: 5px solid #d99b28;
+    border-radius: 10px;
+    background: #fff8e9;
+    color: #76521c;
+    padding: 0.68rem 0.9rem;
+    font-size: 0.86rem;
+    margin: 0.65rem 0 1.1rem;
+}
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.15rem;
+    margin: 0.35rem 0 0.65rem;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(26, 55, 82, 0.045);
+}
+.section-heading .section-kicker {
+    color: var(--teal);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    margin-bottom: 0.22rem;
+}
+.section-heading h2 {
+    color: var(--navy);
+    font-size: 1.2rem;
+    margin: 0 0 0.18rem;
+    font-weight: 750;
+}
+.section-heading p {
+    color: var(--muted);
+    font-size: 0.84rem;
+    margin: 0;
+}
+.section-index {
+    flex: 0 0 auto;
+    border: 1px solid #d7e5ed;
+    color: #42627a;
+    background: #f3f8fa;
+    border-radius: 999px;
+    padding: 0.38rem 0.72rem;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.07em;
+}
+.stRadio > div[role="radiogroup"] {
+    gap: 0.48rem;
+    flex-wrap: wrap;
+}
+.stRadio > div[role="radiogroup"] label {
+    background: #e6edf4;
+    border: 1px solid #d3dee8;
+    border-radius: 10px;
+    padding: 0.48rem 0.88rem;
+    color: #34546e;
+    transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+.stRadio > div[role="radiogroup"] label:hover {
+    background: #dce9f2;
+    border-color: #abc5d8;
+}
+.stRadio > div[role="radiogroup"] label:has(input:checked) {
+    background: #173f5f;
+    border: 1px solid #173f5f;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(23, 63, 95, 0.16);
+}
+.stRadio > div[role="radiogroup"] label p {
+    color: inherit;
+    font-weight: 650;
+}
+[data-testid="stMetric"] {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.05rem;
+    box-shadow: 0 3px 12px rgba(26, 55, 82, 0.045);
+}
+[data-testid="stMetricLabel"] {
+    color: #62788d;
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+[data-testid="stMetricValue"] {
+    color: var(--navy);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+[data-testid="stMetricDelta"] {
+    font-size: 0.76rem;
+}
+div[data-testid="stPlotlyChart"] {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 0.35rem 0.4rem 0;
+    box-shadow: 0 3px 12px rgba(26, 55, 82, 0.035);
+}
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    overflow: hidden;
+}
+[data-testid="stExpander"] {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+}
+div.stButton > button, div[data-testid="stFormSubmitButton"] > button {
+    border-radius: 9px;
+    font-weight: 700;
+    min-height: 2.55rem;
+    border: 1px solid #c9d8e5;
+}
+div.stButton > button[kind="primary"], div[data-testid="stFormSubmitButton"] > button[kind="primary"] {
+    background: #174d70;
+    border-color: #174d70;
+    color: #ffffff;
+}
+div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hover {
+    border-color: #128078;
+    color: #128078;
+}
+[data-testid="stTextInput"] input, [data-testid="stNumberInput"] input,
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+[data-testid="stTextArea"] textarea {
+    border-radius: 9px;
+}
+hr {
+    border-color: #dce5ee;
+}
+.small-note {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+@media (max-width: 760px) {
+    .ewaste-hero { padding: 1.1rem 1.05rem; border-radius: 14px; }
+    .section-heading { align-items: flex-start; }
+    .section-index { display: none; }
+}
+</style>
+""", unsafe_allow_html=True)
 
-st.title("♻️ E-Waste Reverse Logistics Control Tower")
-st.caption("Tamil Nadu | Inventory · Collection · Recycler Allocation · Transport · Compliance · Multi-LLM")
-st.warning("ACADEMIC SIMULATION: centre balances, recycler capacity, distances and vehicle details are illustrative. No real dispatch is authorised by this dashboard.")
+st.markdown("""
+<div class="ewaste-hero">
+  <div class="eyebrow">Circular Economy · Tamil Nadu · India</div>
+  <h1>♻️ E-Waste Reverse Logistics Control Tower</h1>
+  <p>National intelligence, district infrastructure and operational planning in one workspace</p>
+</div>
+<div class="simulation-banner">
+  <strong>ACADEMIC SIMULATION</strong> &nbsp; Centre balances, recycler capacity, distances and vehicle details are illustrative. No real dispatch is authorised by this dashboard.
+</div>
+""", unsafe_allow_html=True)
+
+px.defaults.template = "plotly_white"
+px.defaults.color_discrete_sequence = ["#1d5b86", "#128078", "#d99b28", "#7b6ba8", "#5c7893"]
 
 # Section-wise navigation: four main areas with focused subsection selectors.
 main_section = st.radio(
@@ -75,6 +296,27 @@ selected_label = st.radio(
     key=f"subnav_{main_section}",
 )
 page = section_pages[main_section][selected_label]
+
+section_descriptions = {
+    "India Analysis": ("National performance", "Explore reported e-waste generation, recycling trends and state-wise processing."),
+    "Tamil Nadu": ("District intelligence", "Review the 38-district economic profile, recycler directory and infrastructure coverage."),
+    "Live Operations": ("Reverse logistics workspace", "Record collections, monitor inventory and create planning proposals with compliance controls."),
+    "System Monitor": ("Data and activity oversight", "Review operational audit records, stock movements and database tables."),
+}
+section_order = ["India Analysis", "Tamil Nadu", "Live Operations", "System Monitor"]
+section_number = section_order.index(main_section) + 1
+section_title, section_description = section_descriptions[main_section]
+st.markdown(
+    f"""<div class="section-heading">
+      <div>
+        <div class="section-kicker">{main_section.upper()}</div>
+        <h2>{section_title}</h2>
+        <p>{section_description}</p>
+      </div>
+      <div class="section-index">SECTION {section_number:02d} / 04</div>
+    </div>""",
+    unsafe_allow_html=True,
+)
 
 with st.sidebar:
     st.markdown("### ♻️ E-Waste Control Tower")
