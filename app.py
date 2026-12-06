@@ -1034,7 +1034,11 @@ elif page=="Tamil Nadu Overview":
                 ),
                 smooth_factor=0.5,
             ).add_to(tn_map)
-            colour_scale.caption = "Listed districts: recycler-directory entries (0-entry districts shown in grey)"
+            # Keep the in-map legend compact; the full meaning is explained
+            # in a short note below the map to prevent caption clipping.
+            colour_scale.caption = "Recycler entries"
+            colour_scale.width = "220px"
+            colour_scale.height = "14px"
             colour_scale.add_to(tn_map)
             tn_map.fit_bounds(district_layer.get_bounds(), padding=(12, 12), max_zoom=9)
             Fullscreen(position="topleft", title="Expand map", title_cancel="Exit full screen").add_to(tn_map)
@@ -1044,13 +1048,23 @@ elif page=="Tamil Nadu Overview":
             # side panels or stretching the Leaflet map across the page.
             map_spacer_left, map_display, map_spacer_right = st.columns([1, 2.2, 1])
             with map_display:
-                st_folium(
-                    tn_map,
-                    width=640,
-                    height=640,
-                    use_container_width=False,
-                    returned_objects=[],
-                    key="tn_folium_district_map",
+                with st.container(border=True):
+                    st.markdown(
+                        "<div style='text-align:center;font-weight:600;color:#29445B;"
+                        "padding:2px 0 10px 0;'>Tamil Nadu · District recycler coverage</div>",
+                        unsafe_allow_html=True,
+                    )
+                    st_folium(
+                        tn_map,
+                        width=640,
+                        height=640,
+                        use_container_width=False,
+                        returned_objects=[],
+                        key="tn_folium_district_map",
+                    )
+                st.caption(
+                    "Districts with no TNPCB directory entry are grey; districts with entries "
+                    "are shaded from light to dark teal according to entry count."
                 )
 
 
