@@ -285,7 +285,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 px.defaults.template = "plotly_white"
-px.defaults.color_discrete_sequence = ["#1d5b86", "#128078", "#d99b28", "#7b6ba8", "#5c7893"]
+px.defaults.color_discrete_sequence = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#332288", "#999933"]
 
 # Section-wise navigation: four main areas with focused subsection selectors.
 main_section = st.radio(
@@ -390,7 +390,28 @@ if page=="India E-Waste Analysis":
         st.subheader("National generation and recycling trend")
         trend=national.melt(id_vars="Financial_Year",value_vars=["National_Ewaste_Generation_MT","National_Ewaste_Recycled_MT"],var_name="Measure",value_name="Quantity_MT")
         trend["Measure"]=trend["Measure"].map({"National_Ewaste_Generation_MT":"Generated","National_Ewaste_Recycled_MT":"Recycled"})
-        st.plotly_chart(px.line(trend,x="Financial_Year",y="Quantity_MT",color="Measure",markers=True,title="India e-waste: generation vs recycling"),use_container_width=True)
+        national_line = px.line(
+            trend,
+            x="Financial_Year",
+            y="Quantity_MT",
+            color="Measure",
+            line_dash="Measure",
+            symbol="Measure",
+            markers=True,
+            title="India e-waste: generation vs recycling",
+            labels={"Financial_Year": "Financial year", "Quantity_MT": "Quantity (MT)", "Measure": ""},
+            color_discrete_map={"Generated": "#0072B2", "Recycled": "#D55E00"},
+            line_dash_map={"Generated": "solid", "Recycled": "dash"},
+            symbol_map={"Generated": "circle", "Recycled": "square"},
+        )
+        national_line.update_traces(line=dict(width=3), marker=dict(size=9))
+        national_line.update_layout(
+            height=390,
+            margin=dict(l=15, r=20, t=65, b=35),
+            legend_title_text="",
+            hovermode="x unified",
+        )
+        st.plotly_chart(national_line, use_container_width=True)
         st.plotly_chart(px.bar(national,x="Financial_Year",y="Recycled_as_percent_of_generated",title="Recycling as a percentage of reported generation",labels={"Recycled_as_percent_of_generated":"Percentage (%)"},text_auto=".1f"),use_container_width=True)
         with st.expander("View national source data"):
             st.dataframe(national,use_container_width=True,hide_index=True)
@@ -477,14 +498,25 @@ elif page=="State-wise Comparison":
             ).dropna(subset=["Processing_MT"])
             reverse_years = {value: label for label, value in years.items()}
             trend["Financial_Year"] = trend["Financial_Year"].map(reverse_years)
-            peer_palette = ["#1d5b86", "#527da0", "#6f91aa", "#8ba6b8", "#a5b9c6"]
+            # Use a colour-blind-friendly, high-contrast palette. Also vary
+            # dash patterns and marker shapes so series remain distinguishable
+            # in screenshots, projectors and greyscale printouts.
+            peer_palette = ["#0072B2", "#E69F00", "#D55E00", "#CC79A7", "#56B4E9"]
+            peer_dashes = ["dash", "dot", "dashdot", "longdash", "longdashdot"]
+            peer_symbols = ["square", "diamond", "cross", "x", "triangle-up"]
             line_colors = {name: peer_palette[i] for i, name in enumerate(peer_states)}
-            line_colors["Tamil Nadu"] = "#128078"
+            line_dashes = {name: peer_dashes[i] for i, name in enumerate(peer_states)}
+            line_symbols = {name: peer_symbols[i] for i, name in enumerate(peer_states)}
+            line_colors["Tamil Nadu"] = "#009E73"
+            line_dashes["Tamil Nadu"] = "solid"
+            line_symbols["Tamil Nadu"] = "circle"
             trend_fig = px.line(
                 trend,
                 x="Financial_Year",
                 y="Processing_MT",
                 color="State_UT",
+                line_dash="State_UT",
+                symbol="State_UT",
                 markers=True,
                 title="Five-year reported e-waste processing trend",
                 labels={
@@ -493,12 +525,19 @@ elif page=="State-wise Comparison":
                     "State_UT": "State",
                 },
                 color_discrete_map=line_colors,
+                line_dash_map=line_dashes,
+                symbol_map=line_symbols,
             )
+            for series in trend_fig.data:
+                emphasis = series.name == "Tamil Nadu"
+                series.line.width = 3.6 if emphasis else 2.5
+                series.marker.size = 10 if emphasis else 8
             trend_fig.update_layout(
-                height=440,
+                height=460,
                 margin=dict(l=15, r=25, t=65, b=35),
                 legend_title_text="",
                 yaxis_title="Reported processing (MT)",
+                hovermode="x unified",
             )
             st.plotly_chart(trend_fig, use_container_width=True)
 
