@@ -1055,10 +1055,6 @@ elif page=="Tamil Nadu Overview":
                     "listed districts are shaded from light to dark teal by entry count."
                 )
 
-                st.caption(
-                    "Districts with no Tamil Nadu Pollution Control Board (TNPCB) directory entry are grey; districts with entries "
-                    "are shaded from light to dark teal according to entry count."
-                )
 
 
             selected_map_district = st.selectbox(
