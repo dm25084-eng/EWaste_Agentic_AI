@@ -982,7 +982,7 @@ elif page=="Tamil Nadu Overview":
                 control_scale=True,
                 prefer_canvas=True,
                 width="100%",
-                height=700,
+                height=760,
                 scrollWheelZoom=True,
             )
             district_layer = folium.GeoJson(
@@ -1034,7 +1034,7 @@ elif page=="Tamil Nadu Overview":
                     st_folium(
                         tn_map,
                         width=760,
-                        height=700,
+                        height=760,
                         use_container_width=False,
                         returned_objects=[],
                         key="tn_folium_district_map_final",
