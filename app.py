@@ -986,8 +986,8 @@ elif page=="Tamil Nadu Overview":
                 location=[10.75, 78.25],
                 zoom_start=8,
                 tiles=None,
-                width="100%",
-                height="820px",
+                width="760px",
+                height="900px",
                 control_scale=True,
                 prefer_canvas=True,
                 zoom_control=True,
@@ -1031,17 +1031,19 @@ elif page=="Tamil Nadu Overview":
             ).add_to(tn_map)
             colour_scale.caption = "TNPCB recycler-directory entries by district"
             colour_scale.add_to(tn_map)
-            tn_map.fit_bounds(district_layer.get_bounds(), padding=(8, 8), max_zoom=8)
+            tn_map.fit_bounds(district_layer.get_bounds(), padding=(18, 18), max_zoom=9)
             Fullscreen(position="topleft", title="Expand map", title_cancel="Exit full screen").add_to(tn_map)
 
-            # Keep the map in a portrait-oriented central column so the long
-            # north-south state shape is easier to inspect and pan.
-            map_spacer_left, map_display, map_spacer_right = st.columns([0.12, 0.76, 0.12])
+            # Use a fixed-width portrait map in a centred column. This prevents
+            # the Leaflet canvas from stretching across the page and shrinking
+            # the north-south district geometry on wide desktop screens.
+            map_spacer_left, map_display, map_spacer_right = st.columns([1, 2, 1])
             with map_display:
                 st_folium(
                     tn_map,
-                    use_container_width=True,
-                    height=820,
+                    width=760,
+                    height=900,
+                    use_container_width=False,
                     returned_objects=[],
                     key="tn_folium_district_map",
                 )
