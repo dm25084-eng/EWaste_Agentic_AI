@@ -981,7 +981,7 @@ elif page=="Tamil Nadu Overview":
             tn_map = folium.Map(
                 location=[10.75, 78.25],
                 zoom_start=7,
-                tiles="CartoDB positron",
+                tiles="OpenStreetMap",
                 control_scale=True,
                 prefer_canvas=True,
             )
