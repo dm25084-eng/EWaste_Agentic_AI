@@ -407,7 +407,118 @@ elif page=="State-wise Comparison":
         plot=plot.dropna(subset=[col]).sort_values(col,ascending=False)
         st.metric("States / UTs with reported values",f"{len(plot)}",f"FY {year_label}")
         st.plotly_chart(px.bar(plot.head(15),x=col,y="State_UT",orientation="h",title=f"Top 15 states/UTs by reported e-waste processing — FY {year_label}",labels={col:"Reported processing (MT)","State_UT":"State / UT"}),use_container_width=True)
-        st.caption("A dash in the source means information was not provided. It is not treated as zero. Values are reported processing quantities, not e-waste generation.")
+
+        st.markdown("---")
+        st.subheader("Tamil Nadu vs Top 5 States")
+        st.caption(f"Comparison peers are selected dynamically from the five highest-reporting states in FY {year_label}. Tamil Nadu is always included, even when it is outside the top five.")
+
+        union_territories = {
+            "Andaman & Nicobar Island", "Chandigarh", "DNH & DD", "Delhi",
+            "Jammu & Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
+        }
+        state_ranked = states.loc[~states["State_UT"].isin(union_territories), ["State_UT", col]].copy()
+        state_ranked[col] = pd.to_numeric(state_ranked[col], errors="coerce")
+        state_ranked = state_ranked.dropna(subset=[col]).sort_values(col, ascending=False).reset_index(drop=True)
+
+        tamil_nadu_row = state_ranked[state_ranked["State_UT"] == "Tamil Nadu"]
+        if not tamil_nadu_row.empty:
+            tamil_nadu_value = float(tamil_nadu_row.iloc[0][col])
+            tamil_nadu_rank = int(tamil_nadu_row.index[0]) + 1
+            top_state = state_ranked.iloc[0]
+            peer_states = state_ranked[state_ranked["State_UT"] != "Tamil Nadu"].head(5)["State_UT"].tolist()
+            comparison_names = peer_states + ["Tamil Nadu"]
+            comparison = state_ranked[state_ranked["State_UT"].isin(comparison_names)].copy()
+            comparison["Group"] = comparison["State_UT"].apply(
+                lambda name: "Tamil Nadu" if name == "Tamil Nadu" else "Top 5 states"
+            )
+            comparison["Value_Label"] = comparison[col].map(lambda value: f"{value:,.2f}")
+            comparison_bar = comparison.sort_values(col, ascending=True)
+            color_map = {"Top 5 states": "#1d5b86", "Tamil Nadu": "#128078"}
+            bar_fig = px.bar(
+                comparison_bar,
+                x=col,
+                y="State_UT",
+                orientation="h",
+                color="Group",
+                text="Value_Label",
+                title=f"Tamil Nadu and five leading states — reported processing, FY {year_label}",
+                labels={col: "Reported processing (MT)", "State_UT": "State"},
+                color_discrete_map=color_map,
+                category_orders={"State_UT": comparison_bar["State_UT"].tolist()},
+            )
+            bar_fig.update_traces(textposition="outside", cliponaxis=False)
+            bar_fig.update_layout(
+                height=440,
+                margin=dict(l=15, r=85, t=65, b=35),
+                legend_title_text="",
+                xaxis_title="Reported processing (MT)",
+                yaxis_title="",
+            )
+
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Tamil Nadu processing", f"{tamil_nadu_value:,.2f} MT")
+            m2.metric("Tamil Nadu state rank", f"{tamil_nadu_rank} of {len(state_ranked)}")
+            m3.metric("Leading state", str(top_state["State_UT"]))
+
+            st.plotly_chart(bar_fig, use_container_width=True)
+
+            trend_columns = list(years.values())
+            trend = states.loc[
+                states["State_UT"].isin(comparison_names),
+                ["State_UT"] + trend_columns
+            ].copy()
+            for year_col in trend_columns:
+                trend[year_col] = pd.to_numeric(trend[year_col], errors="coerce")
+            trend = trend.melt(
+                id_vars="State_UT",
+                value_vars=trend_columns,
+                var_name="Financial_Year",
+                value_name="Processing_MT",
+            ).dropna(subset=["Processing_MT"])
+            reverse_years = {value: label for label, value in years.items()}
+            trend["Financial_Year"] = trend["Financial_Year"].map(reverse_years)
+            peer_palette = ["#1d5b86", "#527da0", "#6f91aa", "#8ba6b8", "#a5b9c6"]
+            line_colors = {name: peer_palette[i] for i, name in enumerate(peer_states)}
+            line_colors["Tamil Nadu"] = "#128078"
+            trend_fig = px.line(
+                trend,
+                x="Financial_Year",
+                y="Processing_MT",
+                color="State_UT",
+                markers=True,
+                title="Five-year reported e-waste processing trend",
+                labels={
+                    "Financial_Year": "Financial year",
+                    "Processing_MT": "Reported processing (MT)",
+                    "State_UT": "State",
+                },
+                color_discrete_map=line_colors,
+            )
+            trend_fig.update_layout(
+                height=440,
+                margin=dict(l=15, r=25, t=65, b=35),
+                legend_title_text="",
+                yaxis_title="Reported processing (MT)",
+            )
+            st.plotly_chart(trend_fig, use_container_width=True)
+
+            display_columns = ["State_UT"] + trend_columns
+            comparison_table = states.loc[
+                states["State_UT"].isin(comparison_names), display_columns
+            ].copy()
+            for year_col in trend_columns:
+                comparison_table[year_col] = pd.to_numeric(comparison_table[year_col], errors="coerce")
+            comparison_table.insert(1, "Rank in selected year", comparison_table["State_UT"].map(
+                state_ranked.reset_index().set_index("State_UT")["index"].add(1)
+            ))
+            comparison_table = comparison_table.sort_values("Rank in selected year")
+            st.subheader("Five-year comparison table")
+            st.dataframe(comparison_table, use_container_width=True, hide_index=True)
+            st.caption("Ranking excludes Union Territories and includes only states with a reported numeric value for the selected year. A dash in the source is treated as missing information, not zero.")
+        else:
+            st.warning(f"Tamil Nadu has no reported processing value for FY {year_label}, so a state ranking cannot be calculated for that year.")
+
+        st.caption("A dash in the source means information was not provided. It is not treated as zero. Values are reported processing quantities, not e-waste generation or a measure of recycling efficiency.")
         with st.expander("View all state / UT records"):
             st.dataframe(states,use_container_width=True,hide_index=True)
 
