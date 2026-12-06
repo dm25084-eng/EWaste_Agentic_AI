@@ -951,74 +951,80 @@ elif page=="Tamil Nadu Overview":
         st.subheader("District map · recycler-directory coverage")
         boundary_geojson = load_geojson("data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson")
         if boundary_geojson:
-            # Build the district layer explicitly with graph objects. This avoids
-            # Plotly Express location-matching issues with the district GeoJSON.
+            # Draw every district directly from its GeoJSON polygon rings.
+            # This avoids feature-id matching differences between Plotly versions.
+            district_values = coverage.set_index("District").to_dict("index")
             map_fig = go.Figure()
-            map_fig.add_trace(go.Choropleth(
-                geojson=boundary_geojson,
-                locations=coverage["District"],
-                z=coverage["Directory_Entries"],
-                featureidkey="properties.District",
-                colorscale=[
-                    [0.0, "#E8F0F4"],
-                    [0.25, "#B7D4CE"],
-                    [0.60, "#4C9B8D"],
-                    [1.0, "#12685F"],
-                ],
-                zmin=0,
-                zmax=max(int(coverage["Directory_Entries"].max()), 1),
-                marker=dict(line=dict(color="#FFFFFF", width=1.2)),
-                colorbar=dict(title="Directory<br>entries", thickness=14),
-                customdata=coverage[[
-                    "Directory_Entries",
-                    "Directory_Status",
-                    "GDDP_Current_RsLakh",
-                    "Boundary_Reference_Year",
-                ]].to_numpy(),
-                hovertemplate=(
-                    "<b>%{location}</b><br>"
-                    "TNPCB directory entries: %{customdata[0]}<br>"
-                    "Directory status: %{customdata[1]}<br>"
-                    "GDDP, FY 2023–24 (₹ lakh): %{customdata[2]:,.0f}<br>"
-                    "Boundary reference: %{customdata[3]}"
-                    "<extra></extra>"
-                ),
-                showscale=True,
-            ))
+            colour_scale = ["#E8F0F4", "#B7D4CE", "#4C9B8D", "#12685F"]
+            max_entries = max(int(coverage["Directory_Entries"].max()), 1)
+
+            for feature in boundary_geojson.get("features", []):
+                district_name = feature.get("properties", {}).get("District")
+                if district_name not in district_values:
+                    continue
+
+                district_row = district_values[district_name]
+                entry_count = int(district_row["Directory_Entries"])
+                scale_position = min(entry_count / max_entries, 1.0)
+                scale_index = min(int(scale_position * (len(colour_scale) - 1)), len(colour_scale) - 1)
+                district_colour = colour_scale[scale_index]
+                geometry = feature.get("geometry") or {}
+                geometry_type = geometry.get("type")
+                coordinates = geometry.get("coordinates", [])
+
+                if geometry_type == "Polygon":
+                    polygons = [coordinates]
+                elif geometry_type == "MultiPolygon":
+                    polygons = coordinates
+                else:
+                    polygons = []
+
+                for polygon in polygons:
+                    if not polygon:
+                        continue
+                    # First ring is the district exterior; inner rings are holes.
+                    exterior = polygon[0]
+                    if len(exterior) < 4:
+                        continue
+                    map_fig.add_trace(go.Scattergeo(
+                        lon=[point[0] for point in exterior],
+                        lat=[point[1] for point in exterior],
+                        mode="lines",
+                        fill="toself",
+                        fillcolor=district_colour,
+                        line=dict(color="#FFFFFF", width=1.25),
+                        name=district_name,
+                        showlegend=False,
+                        customdata=[[district_name, entry_count, district_row["Directory_Status"]]] * len(exterior),
+                        hovertemplate=(
+                            "<b>%{customdata[0]}</b><br>"
+                            "TNPCB directory entries: %{customdata[1]}<br>"
+                            "Directory status: %{customdata[2]}"
+                            "<extra></extra>"
+                        ),
+                    ))
+
             map_fig.update_geos(
-                fitbounds="locations",
                 projection_type="mercator",
+                lonaxis_range=[75.8, 80.7],
+                lataxis_range=[7.5, 13.8],
                 visible=False,
                 showframe=False,
                 showcountries=False,
                 showcoastlines=False,
                 showland=False,
-                bgcolor="rgba(0,0,0,0)",
+                bgcolor="#F7FAFC",
             )
             map_fig.update_layout(
                 title="Tamil Nadu · TNPCB recycler-directory entries by district",
-                height=560,
+                height=650,
                 margin=dict(l=10, r=10, t=65, b=10),
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(0,0,0,0)",
                 geo=dict(
-                    domain=dict(x=[0.08, 0.92], y=[0.02, 0.98]),
+                    center=dict(lon=78.25, lat=10.75),
+                    domain=dict(x=[0.12, 0.88], y=[0.02, 0.98]),
                 ),
-            )
-            # Reference points are approximate district polygon centroids, not recycler sites.
-            map_fig.add_trace(go.Scattergeo(
-                lon=coverage["Longitude"],
-                lat=coverage["Latitude"],
-                mode="markers",
-                marker=dict(size=5, color="#173F5F", line=dict(width=0.8, color="#FFFFFF")),
-                customdata=coverage[["District", "Directory_Entries"]].to_numpy(),
-                hovertemplate="<b>%{customdata[0]}</b><br>TNPCB directory entries: %{customdata[1]}<extra></extra>",
-                showlegend=False,
-            ))
-            map_fig.update_layout(
-                height=560,
-                margin=dict(l=10, r=10, t=65, b=10),
-                coloraxis_colorbar=dict(title="Directory<br>entries", thickness=14),
             )
             st.plotly_chart(map_fig, use_container_width=True)
 
