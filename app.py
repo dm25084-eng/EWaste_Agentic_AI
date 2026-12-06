@@ -958,7 +958,6 @@ elif page=="Tamil Nadu Overview":
 
             district_values = coverage.set_index("District").to_dict("index")
             map_geojson = json.loads(json.dumps(boundary_geojson))
-            label_locations = []
             for feature in map_geojson.get("features", []):
                 district_name = feature.get("properties", {}).get("District")
                 district_row = district_values.get(district_name, {})
@@ -1053,6 +1052,7 @@ elif page=="Tamil Nadu Overview":
                 "Sivagangai": (-0.12, 0.38),
                 "Tirunelveli": (-0.10, -0.38),
             }
+            label_locations = []
             for feature in map_geojson.get("features", []):
                 props = feature.get("properties", {})
                 district_name = props.get("District", "District")
