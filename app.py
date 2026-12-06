@@ -958,6 +958,7 @@ elif page=="Tamil Nadu Overview":
 
             district_values = coverage.set_index("District").to_dict("index")
             map_geojson = json.loads(json.dumps(boundary_geojson))
+            label_locations = []
             for feature in map_geojson.get("features", []):
                 district_name = feature.get("properties", {}).get("District")
                 district_row = district_values.get(district_name, {})
@@ -1029,7 +1030,6 @@ elif page=="Tamil Nadu Overview":
                 ),
                 smooth_factor=0.5,
             ).add_to(tn_map)
-            tn_map.fit_bounds(district_layer.get_bounds(), padding=(12, 12), max_zoom=8)
             # Add district labels with deliberate offsets so nearby districts remain readable.
             # Offsets are geographic display positions; connector lines point back to district centroids.
             reference_lookup = (
@@ -1097,6 +1097,17 @@ elif page=="Tamil Nadu Overview":
                     tooltip=f"{district_name}: {entry_count} Tamil Nadu Pollution Control Board directory entries",
                     interactive=True,
                 ).add_to(tn_map)
+                label_locations.append([marker_lat, marker_lon])
+
+            # Fit the viewport to both the district polygons and offset labels so none are clipped.
+            district_bounds = district_layer.get_bounds()
+            all_latitudes = [district_bounds[0][0], district_bounds[1][0]] + [p[0] for p in label_locations]
+            all_longitudes = [district_bounds[0][1], district_bounds[1][1]] + [p[1] for p in label_locations]
+            tn_map.fit_bounds(
+                [[min(all_latitudes), min(all_longitudes)], [max(all_latitudes), max(all_longitudes)]],
+                padding=(90, 90),
+                max_zoom=8,
+            )
 
             folium.LayerControl(collapsed=True).add_to(tn_map)
 
