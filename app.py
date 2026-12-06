@@ -172,20 +172,47 @@ h2 { margin-top: 1.1rem; }
     border: 1px solid var(--line);
     border-radius: 14px;
     padding: 1rem 1.05rem;
+    min-height: 132px;
+    height: 100%;
     box-shadow: 0 3px 12px rgba(26, 55, 82, 0.045);
 }
 [data-testid="stMetricLabel"] {
     color: #62788d;
     font-size: 0.82rem;
     font-weight: 650;
+    line-height: 1.25;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
 }
 [data-testid="stMetricValue"] {
     color: var(--navy);
+    font-size: 1.9rem !important;
+    line-height: 1.18;
     font-weight: 800;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.025em;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere;
+}
+[data-testid="stMetricValue"] > div,
+[data-testid="stMetricValue"] span {
+    font-size: inherit !important;
+    line-height: inherit !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
 }
 [data-testid="stMetricDelta"] {
     font-size: 0.76rem;
+}
+@media (max-width: 1100px) {
+    [data-testid="stMetricValue"] { font-size: 1.6rem !important; }
+}
+@media (max-width: 700px) {
+    [data-testid="stMetric"] { min-height: auto; }
+    [data-testid="stMetricValue"] { font-size: 1.8rem !important; }
 }
 div[data-testid="stPlotlyChart"] {
     background: #ffffff;
@@ -348,10 +375,10 @@ if page=="India E-Waste Analysis":
         ratio=recycled/generated*100 if generated else 0
         gap=generated-recycled
         k1,k2,k3,k4=st.columns(4)
-        k1.metric("E-waste generated",f"{generated/100000:,.2f} lakh MT","FY "+str(latest["Financial_Year"]))
-        k2.metric("E-waste recycled",f"{recycled/100000:,.2f} lakh MT")
-        k3.metric("Recycled / generated",f"{ratio:.2f}%")
-        k4.metric("Generation–recycling difference",f"{gap/100000:,.2f} lakh MT")
+        k1.metric("E-waste generated", f"{generated/100000:,.2f} lakh MT")
+        k2.metric("E-waste recycled", f"{recycled/100000:,.2f} lakh MT")
+        k3.metric("Recycled / generated", f"{ratio:.2f}%")
+        k4.metric("Generation–recycling gap", f"{gap/100000:,.2f} lakh MT")
         st.caption("Source: Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. The difference is a simple subtraction, not a measure of uncollected or illegally handled waste.")
         st.subheader("National generation and recycling trend")
         trend=national.melt(id_vars="Financial_Year",value_vars=["National_Ewaste_Generation_MT","National_Ewaste_Recycled_MT"],var_name="Measure",value_name="Quantity_MT")
