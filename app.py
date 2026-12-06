@@ -633,13 +633,10 @@ def download_csv(dataframe, label, filename, key):
 
 if page=="Executive Overview":
     st.header("E-Waste Intelligence Overview")
-    st.caption("Executive snapshot of reported national e-waste figures and Tamil Nadu recycler-directory coverage.")
+    st.caption("National snapshot of reported e-waste generation, recycling and state-wise processing.")
 
     national = load_public_csv("data/processed/national/national_generation_recycling.csv")
     states = load_public_csv("data/processed/national/state_ut_processing_5y.csv")
-    rec = load_public_csv("data/processed/tamil_nadu_recyclers/e_waste_recyclers.csv")
-    gddp = load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
-
     if not national.empty:
         latest = national.sort_values("Financial_Year").iloc[-1]
         generated = float(latest["National_Ewaste_Generation_MT"])
@@ -677,57 +674,40 @@ if page=="Executive Overview":
         national_fig.update_layout(height=370, hovermode="x unified", legend_title_text="")
         st.plotly_chart(national_fig, use_container_width=True)
 
-    if not gddp.empty and not rec.empty:
-        clean_rec = rec.copy()
-        clean_rec["District_Clean"] = clean_rec["District_as_Published"].replace({
-            "Tiruvallur": "Thiruvallur",
-            "Tiruvannamalai": "Thiruvannamalai",
-        })
-        covered = clean_rec["District_Clean"].nunique()
-        total_districts = gddp["District"].nunique()
-        st.markdown("#### Tamil Nadu · District and recycler snapshot")
-        t1, t2, t3, t4 = st.columns(4)
-        t1.metric("Current districts", f"{total_districts}")
-        t2.metric("TNPCB directory entries", f"{len(rec)}", "Directory status as of 31 Aug 2025")
-        t3.metric("Districts with entries", f"{covered}")
-        t4.metric("Districts without entries", f"{max(total_districts - covered, 0)}")
-        source_note("TNPCB Recyclers Directory, published September 2025; status stated as of 31 August 2025. No listed entry does not prove that a district has no recycling activity.")
-
     if not states.empty:
         state_col = "FY2024_25_MT"
         union_territories = {
             "Andaman & Nicobar Island", "Chandigarh", "DNH & DD", "Delhi",
             "Jammu & Kashmir", "Ladakh", "Lakshadweep", "Puducherry",
         }
-        state_ranked = states.loc[~states["State_UT"].isin(union_territories), ["State_UT", state_col]].copy()
+        state_ranked = states.loc[
+            ~states["State_UT"].isin(union_territories),
+            ["State_UT", state_col],
+        ].copy()
         state_ranked[state_col] = pd.to_numeric(state_ranked[state_col], errors="coerce")
-        state_ranked = state_ranked.dropna(subset=[state_col]).sort_values(state_col, ascending=False).reset_index(drop=True)
-        tn_row = state_ranked[state_ranked["State_UT"] == "Tamil Nadu"]
-        if not tn_row.empty:
-            tn_rank = int(tn_row.index[0]) + 1
-            top_peers = state_ranked[state_ranked["State_UT"] != "Tamil Nadu"].head(5)["State_UT"].tolist()
-            compare_names = top_peers + ["Tamil Nadu"]
-            compare = state_ranked[state_ranked["State_UT"].isin(compare_names)].copy()
-            compare["Comparison"] = compare["State_UT"].apply(
-                lambda x: "Tamil Nadu" if x == "Tamil Nadu" else "Five leading states"
-            )
-            compare = compare.sort_values(state_col, ascending=True)
-            compare_fig = px.bar(
-                compare, x=state_col, y="State_UT", orientation="h",
-                color="Comparison", text=state_col,
-                title="Tamil Nadu and five leading states · reported processing, FY 2024–25",
-                labels={state_col: "Reported processing (MT)", "State_UT": "State"},
-                color_discrete_map={"Five leading states": "#1D5B86", "Tamil Nadu": "#128078"},
-            )
-            compare_fig.update_traces(texttemplate="%{text:,.0f} MT", textposition="outside", cliponaxis=False)
-            compare_fig.update_layout(height=390, margin=dict(l=15, r=95, t=65, b=35), legend_title_text="")
-            st.plotly_chart(compare_fig, use_container_width=True)
-            source_note("State data source: Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. Only states with numeric values for FY 2024–25 are ranked; Union Territories are excluded from this state-only comparison.")
-            download_csv(compare, "Download Tamil Nadu and peer-state comparison", "tn_vs_top5_states_fy2024_25.csv", "overview_tn_peer_download")
-            st.markdown(
-                f'<div class="insight-card"><div class="insight-label">Tamil Nadu · FY 2024–25</div><div class="insight-value">Ranked {tn_rank} among states with reported values</div><div class="insight-detail">Reported e-waste processing: {float(tn_row.iloc[0][state_col]):,.2f} MT. This is a processing-quantity comparison, not a composite measure of e-waste management performance.</div></div>',
-                unsafe_allow_html=True,
-            )
+        state_ranked = (
+            state_ranked.dropna(subset=[state_col])
+            .sort_values(state_col, ascending=False)
+            .reset_index(drop=True)
+        )
+        st.markdown("#### India · State-wise processing snapshot")
+        st.caption("Top states by reported e-waste processing in FY 2024–25. This is a national comparison; district-level Tamil Nadu analysis is available under the Tamil Nadu section.")
+        state_top = state_ranked.head(10).sort_values(state_col, ascending=True)
+        state_fig = px.bar(
+            state_top,
+            x=state_col,
+            y="State_UT",
+            orientation="h",
+            title="Top 10 states by reported e-waste processing · FY 2024–25",
+            labels={state_col: "Reported processing (MT)", "State_UT": "State"},
+            text=state_col,
+            color_discrete_sequence=["#1D5B86"],
+        )
+        state_fig.update_traces(texttemplate="%{text:,.0f} MT", textposition="outside", cliponaxis=False)
+        state_fig.update_layout(height=430, margin=dict(l=15, r=95, t=65, b=35), showlegend=False)
+        st.plotly_chart(state_fig, use_container_width=True)
+        source_note("State data source: Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. Only states with numeric values for FY 2024–25 are ranked; Union Territories are excluded from this state-only comparison.")
+        download_csv(state_ranked, "Download state ranking", "india_state_processing_ranking_fy2024_25.csv", "overview_state_rank_download")
 
     dl1, dl2 = st.columns(2)
     with dl1:
@@ -996,13 +976,26 @@ elif page=="Tamil Nadu Overview":
             )
             map_fig.update_geos(
                 fitbounds="locations",
+                projection_type="mercator",
                 visible=False,
                 showframe=False,
                 showcountries=False,
                 showcoastlines=False,
+                showland=True,
+                landcolor="#F5F8FA",
                 bgcolor="rgba(0,0,0,0)",
             )
-            map_fig.update_traces(marker_line_color="#ffffff", marker_line_width=0.9)
+            map_fig.update_traces(marker_line_color="#ffffff", marker_line_width=1.15)
+            # Reference points are approximate district polygon centroids, not recycler sites.
+            map_fig.add_trace(go.Scattergeo(
+                lon=coverage["Longitude"],
+                lat=coverage["Latitude"],
+                mode="markers",
+                marker=dict(size=5, color="#173F5F", line=dict(width=0.8, color="#FFFFFF")),
+                customdata=coverage[["District", "Directory_Entries"]].to_numpy(),
+                hovertemplate="<b>%{customdata[0]}</b><br>TNPCB directory entries: %{customdata[1]}<extra></extra>",
+                showlegend=False,
+            ))
             map_fig.update_layout(
                 height=560,
                 margin=dict(l=10, r=10, t=65, b=10),
@@ -1029,17 +1022,20 @@ elif page=="Tamil Nadu Overview":
         st.subheader("Recycler-directory concentration")
         left, right = st.columns([1.2, 0.8])
         with left:
+            top_coverage = coverage.nlargest(10, "Directory_Entries").sort_values("Directory_Entries", ascending=True)
             coverage_chart = px.bar(
-                coverage.sort_values("Directory_Entries", ascending=True),
+                top_coverage,
                 x="Directory_Entries",
                 y="District",
                 orientation="h",
                 color="Directory_Status",
-                title="Directory entries across all 38 districts",
+                title="Top 10 districts by TNPCB directory entries",
                 color_discrete_map={"Listed entries": "#128078", "No directory entry": "#A8B8C5"},
                 labels={"Directory_Entries": "Directory entries", "District": "District", "Directory_Status": "Coverage"},
+                text="Directory_Entries",
             )
-            coverage_chart.update_layout(height=690, legend_title_text="")
+            coverage_chart.update_traces(textposition="outside", cliponaxis=False)
+            coverage_chart.update_layout(height=440, legend_title_text="", margin=dict(l=15, r=35, t=65, b=35))
             st.plotly_chart(coverage_chart, use_container_width=True)
         with right:
             st.markdown(
@@ -1050,12 +1046,12 @@ elif page=="Tamil Nadu Overview":
             download_csv(coverage[["District", "Directory_Entries", "Directory_Status", "GDDP_Current_RsLakh", "Boundary_Reference_Year"]], "Download district coverage CSV", "tn_district_recycler_coverage.csv", "tn_coverage_download")
             download_csv(rec, "Download TNPCB directory records", "tnpcb_recycler_directory.csv", "tn_recycler_directory_download")
 
-        st.subheader("District coverage data")
-        st.dataframe(
-            coverage[["District", "Directory_Entries", "Directory_Status", "GDDP_Current_RsLakh", "Boundary_Reference_Year"]].sort_values(["Directory_Entries", "District"], ascending=[False, True]),
-            use_container_width=True,
-            hide_index=True,
-        )
+        with st.expander("View all 38 district coverage records"):
+            st.dataframe(
+                coverage[["District", "Directory_Entries", "Directory_Status", "GDDP_Current_RsLakh", "Boundary_Reference_Year"]].sort_values(["Directory_Entries", "District"], ascending=[False, True]),
+                use_container_width=True,
+                hide_index=True,
+            )
         st.caption("GDDP values are FY 2023–24 provisional, at current prices. They are an economic indicator and are not used as a proxy for e-waste generation.")
     else:
         st.warning("The TNPCB directory, GDDP file or 38-district reference-point file could not be loaded. Check the repository data files.")
@@ -1157,9 +1153,24 @@ elif page=="Recycler Network & Infrastructure":
         a,b=st.columns(2)
         a.metric("Districts with no listed entries",int((coverage.Directory_Entries==0).sum()))
         b.metric("Largest district directory count",int(coverage.Directory_Entries.max()))
-        st.plotly_chart(px.bar(coverage.sort_values("Directory_Entries",ascending=False),x="District",y="Directory_Entries",color="Directory_Status",title="Recycler directory coverage across 38 districts"),use_container_width=True)
-        st.subheader("District coverage table")
-        st.dataframe(coverage[["District","Directory_Entries","Directory_Status"]].sort_values(["Directory_Entries","District"],ascending=[False,True]),use_container_width=True,hide_index=True)
+        top_coverage = coverage.nlargest(10, "Directory_Entries").sort_values("Directory_Entries", ascending=True)
+        network_fig = px.bar(
+            top_coverage,
+            x="Directory_Entries",
+            y="District",
+            orientation="h",
+            color="Directory_Status",
+            text="Directory_Entries",
+            title="Top 10 districts by recycler-directory entries",
+            color_discrete_map={"Listed entries": "#128078", "No listed entries": "#A8B8C5"},
+            labels={"Directory_Entries": "Directory entries", "District": "District", "Directory_Status": "Coverage"},
+        )
+        network_fig.update_traces(textposition="outside", cliponaxis=False)
+        network_fig.update_layout(height=440, legend_title_text="", margin=dict(l=15, r=35, t=65, b=35))
+        st.plotly_chart(network_fig, use_container_width=True)
+        st.caption("The chart shows the 10 districts with the highest directory counts. Full district coverage is retained in the downloadable file.")
+        with st.expander("View all 38 district coverage records"):
+            st.dataframe(coverage[["District","Directory_Entries","Directory_Status"]].sort_values(["Directory_Entries","District"],ascending=[False,True]),use_container_width=True,hide_index=True)
         st.subheader("Directory records")
         st.dataframe(rec[["Serial_No","Recycler_Name_as_Published","District_as_Published","Registered_Address_as_Published","Current_Authorisation_Verified","Notes"]],use_container_width=True,hide_index=True)
         st.warning("This is a directory-based coverage analysis, not a verified live map of authorised facilities. Current authorisation, operating status, capacity and exact coordinates are not established by this dataset.")
