@@ -583,9 +583,10 @@ elif page=="Tamil Nadu Overview":
 
 elif page=="District Economic Analysis":
     st.header("Tamil Nadu District Economic Analysis")
+    st.markdown("**GDDP = Gross District Domestic Product.** It measures the value of goods and services produced within a district during a financial year.")
     gddp=load_public_csv("data/processed/tamil_nadu/gddp_master_38.csv")
     if not gddp.empty:
-        metric=st.radio("GDDP measure",["Current prices","Constant prices (2011–12 base)"],horizontal=True)
+        metric=st.radio("Gross District Domestic Product (GDDP) measure",["Current prices","Constant prices (2011–12 base)"],horizontal=True)
         prefix="GDDP_Current_RsLakh_" if metric=="Current prices" else "GDDP_Constant2011_12_RsLakh_"
         year_cols={"2020–21":prefix+"2020-21","2021–22":prefix+"2021-22","2022–23":prefix+"2022-23","2023–24 (provisional)":prefix+"2023-24_Provisional"}
         year=st.selectbox("Financial year",list(year_cols.keys()),index=3)
