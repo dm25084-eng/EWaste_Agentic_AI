@@ -722,6 +722,8 @@ if page=="Executive Overview":
             compare_fig.update_traces(texttemplate="%{text:,.0f} MT", textposition="outside", cliponaxis=False)
             compare_fig.update_layout(height=390, margin=dict(l=15, r=95, t=65, b=35), legend_title_text="")
             st.plotly_chart(compare_fig, use_container_width=True)
+            source_note("State data source: Rajya Sabha Unstarred Question No. 525, answered 4 December 2025. Only states with numeric values for FY 2024–25 are ranked; Union Territories are excluded from this state-only comparison.")
+            download_csv(compare, "Download Tamil Nadu and peer-state comparison", "tn_vs_top5_states_fy2024_25.csv", "overview_tn_peer_download")
             st.markdown(
                 f'<div class="insight-card"><div class="insight-label">Tamil Nadu · FY 2024–25</div><div class="insight-value">Ranked {tn_rank} among states with reported values</div><div class="insight-detail">Reported e-waste processing: {float(tn_row.iloc[0][state_col]):,.2f} MT. This is a processing-quantity comparison, not a composite measure of e-waste management performance.</div></div>',
                 unsafe_allow_html=True,
