@@ -974,7 +974,10 @@ elif page=="Tamil Nadu Overview":
                 vmin=1,
                 vmax=max_entries,
             )
-            no_entry_colour = "#C9D3DE"
+            no_entry_colour = "#DCE3EB"
+            listed_count = int((coverage["Directory_Entries"] > 0).sum())
+            unlisted_count = int((coverage["Directory_Entries"] == 0).sum())
+            total_directory_entries = int(coverage["Directory_Entries"].fillna(0).sum())
             tn_map = folium.Map(
                 location=[10.75, 78.25],
                 zoom_start=7,
@@ -1001,12 +1004,12 @@ elif page=="Tamil Nadu Overview":
                         else colour_scale(int(feature["properties"].get("Directory_Entries", 0) or 0))
                     ),
                     "color": "#FFFFFF",
-                    "weight": 1.8,
-                    "fillOpacity": 0.92,
+                    "weight": 2.2,
+                    "fillOpacity": 0.96,
                 },
                 highlight_function=lambda feature: {
-                    "weight": 3,
-                    "color": "#173F5F",
+                    "weight": 3.2,
+                    "color": "#102F46",
                     "fillOpacity": 1.0,
                 },
                 tooltip=folium.GeoJsonTooltip(
@@ -1027,16 +1030,59 @@ elif page=="Tamil Nadu Overview":
                 smooth_factor=0.5,
             ).add_to(tn_map)
             tn_map.fit_bounds(district_layer.get_bounds(), padding=(18, 18), max_zoom=8)
+            # Add compact numeric badges to listed districts; district names remain available on hover.
+            def _collect_geojson_points(value, points):
+                if isinstance(value, (list, tuple)) and len(value) >= 2 and isinstance(value[0], (int, float)) and isinstance(value[1], (int, float)):
+                    points.append((float(value[0]), float(value[1])))
+                elif isinstance(value, (list, tuple)):
+                    for child in value:
+                        _collect_geojson_points(child, points)
+
+            for feature in map_geojson.get("features", []):
+                props = feature.get("properties", {})
+                entry_count = int(props.get("Directory_Entries", 0) or 0)
+                if entry_count <= 0:
+                    continue
+                points = []
+                _collect_geojson_points(feature.get("geometry", {}).get("coordinates", []), points)
+                if not points:
+                    continue
+                lon = sum(point[0] for point in points) / len(points)
+                lat = sum(point[1] for point in points) / len(points)
+                district_name = props.get("District", "District")
+                folium.Marker(
+                    location=[lat, lon],
+                    icon=folium.DivIcon(
+                        html=(
+                            "<div style='background:#123F59;color:#fff;border:2px solid #fff;"
+                            "border-radius:14px;min-width:25px;height:25px;padding:0 5px;"
+                            "display:flex;align-items:center;justify-content:center;"
+                            "font-size:11px;font-weight:700;box-shadow:0 2px 7px rgba(15,35,55,.28);'>"
+                            f"{entry_count}</div>"
+                        ),
+                        icon_size=(35, 29),
+                        icon_anchor=(17, 14),
+                    ),
+                    tooltip=f"{district_name}: {entry_count} directory entries",
+                    interactive=True,
+                ).add_to(tn_map)
+
             folium.LayerControl(collapsed=True).add_to(tn_map)
 
             map_spacer_left, map_display, map_spacer_right = st.columns([1, 2.4, 1])
             with map_display:
                 with st.container(border=True):
                     st.markdown(
-                        "<div style='text-align:center;font-weight:600;color:#29445B;"
-                        "padding:2px 0 10px 0;'>Tamil Nadu · District recycler coverage</div>",
+                        "<div style='text-align:center;padding:4px 0 12px 0;'>"
+                        "<div style='font-size:20px;font-weight:750;color:#173B55;'>Tamil Nadu · District recycler coverage</div>"
+                        "<div style='font-size:12px;color:#687B8D;margin-top:3px;'>TNPCB recycler-directory entries by district</div>"
+                        "</div>",
                         unsafe_allow_html=True,
                     )
+                    k1, k2, k3 = st.columns(3)
+                    k1.metric("Districts with entries", f"{listed_count} / {len(coverage)}")
+                    k2.metric("Directory entries", f"{total_directory_entries:,}")
+                    k3.metric("No listed entry", f"{unlisted_count} districts")
                     st_folium(
                         tn_map,
                         width=760,
