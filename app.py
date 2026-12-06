@@ -1029,41 +1029,63 @@ elif page=="Tamil Nadu Overview":
                 ),
                 smooth_factor=0.5,
             ).add_to(tn_map)
-            tn_map.fit_bounds(district_layer.get_bounds(), padding=(18, 18), max_zoom=8)
-            # Add compact numeric badges to listed districts; district names remain available on hover.
-            def _collect_geojson_points(value, points):
-                if isinstance(value, (list, tuple)) and len(value) >= 2 and isinstance(value[0], (int, float)) and isinstance(value[1], (int, float)):
-                    points.append((float(value[0]), float(value[1])))
-                elif isinstance(value, (list, tuple)):
-                    for child in value:
-                        _collect_geojson_points(child, points)
-
+            tn_map.fit_bounds(district_layer.get_bounds(), padding=(12, 12), max_zoom=8)
+            # Add labelled count badges using the district reference points.
+            # Small offsets separate the closely spaced Chennai-region markers.
+            reference_lookup = (
+                coords.dropna(subset=["Latitude", "Longitude"])
+                .set_index("District")[["Latitude", "Longitude"]]
+                .to_dict("index")
+            )
+            marker_offsets = {
+                "Thiruvallur": (0.22, 0.12),
+                "Chennai": (0.02, 0.30),
+                "Kancheepuram": (-0.12, -0.25),
+                "Chengalpattu": (-0.22, 0.20),
+                "Thiruvannamalai": (0.14, -0.20),
+            }
             for feature in map_geojson.get("features", []):
                 props = feature.get("properties", {})
+                district_name = props.get("District", "District")
                 entry_count = int(props.get("Directory_Entries", 0) or 0)
                 if entry_count <= 0:
                     continue
-                points = []
-                _collect_geojson_points(feature.get("geometry", {}).get("coordinates", []), points)
-                if not points:
+                reference_point = reference_lookup.get(district_name)
+                if not reference_point:
                     continue
-                lon = sum(point[0] for point in points) / len(points)
-                lat = sum(point[1] for point in points) / len(points)
-                district_name = props.get("District", "District")
+                base_lat = float(reference_point["Latitude"])
+                base_lon = float(reference_point["Longitude"])
+                offset_lat, offset_lon = marker_offsets.get(district_name, (0.0, 0.0))
+                marker_lat = base_lat + offset_lat
+                marker_lon = base_lon + offset_lon
+
+                if offset_lat or offset_lon:
+                    folium.PolyLine(
+                        locations=[[base_lat, base_lon], [marker_lat, marker_lon]],
+                        color="#36596D",
+                        weight=1.4,
+                        opacity=0.75,
+                        dash_array="3, 4",
+                        interactive=False,
+                    ).add_to(tn_map)
+
+                label_text = f"{district_name} · {entry_count}"
                 folium.Marker(
-                    location=[lat, lon],
+                    location=[marker_lat, marker_lon],
                     icon=folium.DivIcon(
                         html=(
-                            "<div style='background:#123F59;color:#fff;border:2px solid #fff;"
-                            "border-radius:14px;min-width:25px;height:25px;padding:0 5px;"
-                            "display:flex;align-items:center;justify-content:center;"
-                            "font-size:11px;font-weight:700;box-shadow:0 2px 7px rgba(15,35,55,.28);'>"
-                            f"{entry_count}</div>"
+                            "<div style='white-space:nowrap;background:#123F59;color:#fff;"
+                            "border:2px solid #fff;border-radius:16px;padding:5px 9px;"
+                            "display:inline-flex;align-items:center;justify-content:center;"
+                            "font-size:11px;font-weight:700;line-height:16px;"
+                            "box-shadow:0 2px 8px rgba(15,35,55,.24);'>"
+                            f"{district_name} <span style='margin-left:6px;color:#BFECE5;'>"
+                            f"{entry_count}</span></div>"
                         ),
-                        icon_size=(35, 29),
-                        icon_anchor=(17, 14),
+                        icon_size=(130, 30),
+                        icon_anchor=(65, 15),
                     ),
-                    tooltip=f"{district_name}: {entry_count} directory entries",
+                    tooltip=f"{district_name}: {entry_count} TNPCB directory entries",
                     interactive=True,
                 ).add_to(tn_map)
 
