@@ -1038,8 +1038,10 @@ elif page=="Tamil Nadu Overview":
             coverage_chart.update_layout(height=440, legend_title_text="", margin=dict(l=15, r=35, t=65, b=35))
             st.plotly_chart(coverage_chart, use_container_width=True)
         with right:
+            districts_with_entries = int((coverage["Directory_Entries"] > 0).sum())
+            districts_without_entries = int((coverage["Directory_Entries"] == 0).sum())
             st.markdown(
-                '<div class="insight-card"><div class="insight-label">Coverage reading</div><div class="insight-value">11 of 38 districts</div><div class="insight-detail">Have entries in the published TNPCB recycler directory. The other 27 have no entry in this particular directory; this does not establish that recycling activity is absent.</div></div>',
+                f'<div class="insight-card"><div class="insight-label">Coverage reading</div><div class="insight-value">{districts_with_entries} of {len(coverage)} districts</div><div class="insight-detail">Have entries in the published TNPCB recycler directory. The other {districts_without_entries} have no entry in this particular directory; this does not establish that recycling activity is absent.</div></div>',
                 unsafe_allow_html=True,
             )
             st.markdown("<br>", unsafe_allow_html=True)
