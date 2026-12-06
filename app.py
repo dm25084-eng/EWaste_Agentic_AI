@@ -975,11 +975,14 @@ elif page=="Tamil Nadu Overview":
             max_entries = max(int(coverage["Directory_Entries"].max()), 1)
             # Use a clean thematic map: no road labels or neighbouring-country
             # basemap, so district boundaries and the data colours remain the focus.
+            # Districts with no directory entry use a neutral grey.
+            # Districts with one or more entries use a contrasting teal-to-blue scale.
             colour_scale = LinearColormap(
-                colors=["#EDF4FA", "#C6DBEF", "#6BAED6", "#2171B5", "#084594"],
-                vmin=0,
-                vmax=max_entries,
+                colors=["#D9F0EE", "#91D5CF", "#48B6B0", "#168A91", "#07546B"],
+                vmin=1,
+                vmax=max(max_entries, 1),
             )
+            no_entry_colour = "#C9D3DE"
             from folium.plugins import Fullscreen
 
             tn_map = folium.Map(
@@ -1004,12 +1007,14 @@ elif page=="Tamil Nadu Overview":
                 map_geojson,
                 name="Tamil Nadu districts",
                 style_function=lambda feature: {
-                    "fillColor": colour_scale(
-                        feature["properties"].get("Directory_Entries", 0)
+                    "fillColor": (
+                        no_entry_colour
+                        if int(feature["properties"].get("Directory_Entries", 0) or 0) == 0
+                        else colour_scale(int(feature["properties"].get("Directory_Entries", 0) or 0))
                     ),
                     "color": "#FFFFFF",
-                    "weight": 1.8,
-                    "fillOpacity": 0.96,
+                    "weight": 1.6,
+                    "fillOpacity": 0.98,
                 },
                 highlight_function=lambda feature: {
                     "weight": 3,
@@ -1029,7 +1034,7 @@ elif page=="Tamil Nadu Overview":
                 ),
                 smooth_factor=0.5,
             ).add_to(tn_map)
-            colour_scale.caption = "TNPCB recycler-directory entries by district"
+            colour_scale.caption = "Listed districts: recycler-directory entries (0-entry districts shown in grey)"
             colour_scale.add_to(tn_map)
             tn_map.fit_bounds(district_layer.get_bounds(), padding=(12, 12), max_zoom=9)
             Fullscreen(position="topleft", title="Expand map", title_cancel="Exit full screen").add_to(tn_map)
