@@ -261,6 +261,87 @@ div.stButton > button:hover, div[data-testid="stFormSubmitButton"] > button:hove
 hr {
     border-color: #dce5ee;
 }
+/* Website-style primary and secondary navigation panels */
+.st-key-primary_nav_shell,
+.st-key-secondary_nav_shell {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    padding: 0.72rem 0.9rem 0.55rem;
+    margin: 0.35rem 0 0.75rem;
+    box-shadow: 0 5px 18px rgba(26, 55, 82, 0.055);
+}
+.st-key-primary_nav_shell [data-testid="stRadio"] > div[role="radiogroup"] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    width: 100%;
+}
+.st-key-primary_nav_shell [data-testid="stRadio"] label {
+    min-height: 2.65rem;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    background: #f0f5f9;
+    border: 1px solid #e0e9f0;
+    padding: 0.58rem 0.45rem;
+    color: #294d68;
+    text-align: center;
+}
+.st-key-primary_nav_shell [data-testid="stRadio"] label:has(input:checked) {
+    background: linear-gradient(120deg, #173f5f 0%, #176f78 100%);
+    border-color: #176f78;
+    box-shadow: 0 4px 10px rgba(23, 79, 99, 0.17);
+    color: #ffffff;
+}
+.st-key-primary_nav_shell [data-testid="stRadio"] label p {
+    font-size: 0.92rem;
+    font-weight: 750;
+}
+.st-key-secondary_nav_shell {
+    background: #edf3f8;
+    border: 1px solid #dce7ef;
+    padding: 0.55rem 0.75rem 0.35rem;
+    box-shadow: none;
+}
+.st-key-secondary_nav_shell [data-testid="stRadio"] > div[role="radiogroup"] {
+    gap: 0.42rem;
+    align-items: center;
+}
+.st-key-secondary_nav_shell [data-testid="stRadio"] label {
+    background: #ffffff;
+    border: 1px solid #d7e2eb;
+    border-radius: 8px;
+    padding: 0.42rem 0.72rem;
+    color: #45627a;
+}
+.st-key-secondary_nav_shell [data-testid="stRadio"] label:has(input:checked) {
+    background: #d8eee9;
+    border-color: #8bc4b7;
+    color: #116b63;
+    box-shadow: inset 0 -2px 0 #128078;
+}
+.st-key-secondary_nav_shell [data-testid="stRadio"] label p {
+    font-size: 0.82rem;
+    font-weight: 680;
+}
+.st-key-primary_nav_shell [data-testid="stRadio"] label p,
+.st-key-secondary_nav_shell [data-testid="stRadio"] label p {
+    color: inherit;
+}
+@media (max-width: 760px) {
+    .st-key-primary_nav_shell [data-testid="stRadio"] > div[role="radiogroup"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .st-key-secondary_nav_shell [data-testid="stRadio"] > div[role="radiogroup"] {
+        flex-wrap: wrap;
+    }
+    .st-key-primary_nav_shell,
+    .st-key-secondary_nav_shell {
+        padding: 0.55rem;
+    }
+}
 .small-note {
     color: var(--muted);
     font-size: 0.88rem;
@@ -287,14 +368,16 @@ st.markdown("""
 px.defaults.template = "plotly_white"
 px.defaults.color_discrete_sequence = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#332288", "#999933"]
 
-# Section-wise navigation: four main areas with focused subsection selectors.
-main_section = st.radio(
-    "DASHBOARD SECTIONS",
-    ["India Analysis", "Tamil Nadu", "Live Operations", "System Monitor"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="main_dashboard_section",
-)
+# Section-wise navigation: website-style primary navigation with a
+# focused secondary navigation row for each section.
+with st.container(key="primary_nav_shell"):
+    main_section = st.radio(
+        "DASHBOARD SECTIONS",
+        ["India Analysis", "Tamil Nadu", "Live Operations", "System Monitor"],
+        horizontal=True,
+        label_visibility="collapsed",
+        key="main_dashboard_section",
+    )
 
 section_pages = {
     "India Analysis": {
@@ -323,12 +406,13 @@ section_pages = {
     },
 }
 
-selected_label = st.radio(
-    f"{main_section.upper()} — SELECT VIEW",
-    list(section_pages[main_section].keys()),
-    horizontal=True,
-    key=f"subnav_{main_section}",
-)
+with st.container(key="secondary_nav_shell"):
+    selected_label = st.radio(
+        f"{main_section.upper()} — SELECT VIEW",
+        list(section_pages[main_section].keys()),
+        horizontal=True,
+        key=f"subnav_{main_section}",
+    )
 page = section_pages[main_section][selected_label]
 
 section_descriptions = {
