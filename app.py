@@ -544,7 +544,7 @@ with st.container(key="secondary_nav_shell"):
         f"{main_section.upper()} — SELECT VIEW",
         list(section_pages[main_section].keys()),
         horizontal=True,
-        key=f"subnav_{main_section}",
+        key=f"subnav_v2_{main_section}",
     )
 page = section_pages[main_section][selected_label]
 
@@ -811,6 +811,7 @@ elif page=="State-wise Comparison":
         state_ranked = states.loc[~states["State_UT"].isin(union_territories), ["State_UT", col]].copy()
         state_ranked[col] = pd.to_numeric(state_ranked[col], errors="coerce")
         state_ranked = state_ranked.dropna(subset=[col]).sort_values(col, ascending=False).reset_index(drop=True)
+        comparison_export = plot[["State_UT", col]].copy()
 
         tamil_nadu_row = state_ranked[state_ranked["State_UT"] == "Tamil Nadu"]
         if not tamil_nadu_row.empty:
@@ -922,6 +923,7 @@ elif page=="State-wise Comparison":
                 state_ranked.reset_index().set_index("State_UT")["index"].add(1)
             ))
             comparison_table = comparison_table.sort_values("Rank in selected year")
+            comparison_export = comparison_table.copy()
             st.subheader("Five-year comparison table")
             st.dataframe(comparison_table, use_container_width=True, hide_index=True)
             st.caption("Ranking excludes Union Territories and includes only states with a reported numeric value for the selected year. A dash in the source is treated as missing information, not zero.")
@@ -929,7 +931,7 @@ elif page=="State-wise Comparison":
             st.warning(f"Tamil Nadu has no reported processing value for FY {year_label}, so a state ranking cannot be calculated for that year.")
 
         st.caption("A dash in the source means information was not provided. It is not treated as zero. Values are reported processing quantities, not e-waste generation or a measure of recycling efficiency.")
-        download_csv(comparison_table if "comparison_table" in locals() else plot, "Download selected state comparison", "state_processing_comparison.csv", "state_compare_download")
+        download_csv(comparison_export, "Download selected state comparison", "state_processing_comparison.csv", "state_compare_download")
         download_csv(states, "Download all state / UT records", "state_ut_processing_5y.csv", "state_all_download")
         with st.expander("View all state / UT records"):
             st.dataframe(states,use_container_width=True,hide_index=True)
