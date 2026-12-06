@@ -951,29 +951,40 @@ elif page=="Tamil Nadu Overview":
         st.subheader("District map · recycler-directory coverage")
         boundary_geojson = load_geojson("data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson")
         if boundary_geojson:
-            map_fig = px.choropleth(
-                coverage,
+            # Build the district layer explicitly with graph objects. This avoids
+            # Plotly Express location-matching issues with the district GeoJSON.
+            map_fig = go.Figure()
+            map_fig.add_trace(go.Choropleth(
                 geojson=boundary_geojson,
-                locations="District",
+                locations=coverage["District"],
+                z=coverage["Directory_Entries"],
                 featureidkey="properties.District",
-                color="Directory_Entries",
-                color_continuous_scale=["#E8F0F4", "#B7D4CE", "#4C9B8D", "#12685F"],
-                range_color=(0, max(int(coverage["Directory_Entries"].max()), 1)),
-                hover_name="District",
-                hover_data={
-                    "Directory_Entries": ":d",
-                    "GDDP_Current_RsLakh": ":,.0f",
-                    "Directory_Status": True,
-                    "Boundary_Reference_Year": True,
-                },
-                labels={
-                    "Directory_Entries": "TNPCB directory entries",
-                    "GDDP_Current_RsLakh": "GDDP, FY 2023–24 (₹ lakh)",
-                    "Directory_Status": "Directory status",
-                    "Boundary_Reference_Year": "Boundary reference",
-                },
-                title="Tamil Nadu · TNPCB recycler-directory entries by district",
-            )
+                colorscale=[
+                    [0.0, "#E8F0F4"],
+                    [0.25, "#B7D4CE"],
+                    [0.60, "#4C9B8D"],
+                    [1.0, "#12685F"],
+                ],
+                zmin=0,
+                zmax=max(int(coverage["Directory_Entries"].max()), 1),
+                marker=dict(line=dict(color="#FFFFFF", width=1.2)),
+                colorbar=dict(title="Directory<br>entries", thickness=14),
+                customdata=coverage[[
+                    "Directory_Entries",
+                    "Directory_Status",
+                    "GDDP_Current_RsLakh",
+                    "Boundary_Reference_Year",
+                ]].to_numpy(),
+                hovertemplate=(
+                    "<b>%{location}</b><br>"
+                    "TNPCB directory entries: %{customdata[0]}<br>"
+                    "Directory status: %{customdata[1]}<br>"
+                    "GDDP, FY 2023–24 (₹ lakh): %{customdata[2]:,.0f}<br>"
+                    "Boundary reference: %{customdata[3]}"
+                    "<extra></extra>"
+                ),
+                showscale=True,
+            ))
             map_fig.update_geos(
                 fitbounds="locations",
                 projection_type="mercator",
@@ -981,11 +992,19 @@ elif page=="Tamil Nadu Overview":
                 showframe=False,
                 showcountries=False,
                 showcoastlines=False,
-                showland=True,
-                landcolor="#F5F8FA",
+                showland=False,
                 bgcolor="rgba(0,0,0,0)",
             )
-            map_fig.update_traces(marker_line_color="#ffffff", marker_line_width=1.15)
+            map_fig.update_layout(
+                title="Tamil Nadu · TNPCB recycler-directory entries by district",
+                height=560,
+                margin=dict(l=10, r=10, t=65, b=10),
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                geo=dict(
+                    domain=dict(x=[0.08, 0.92], y=[0.02, 0.98]),
+                ),
+            )
             # Reference points are approximate district polygon centroids, not recycler sites.
             map_fig.add_trace(go.Scattergeo(
                 lon=coverage["Longitude"],
