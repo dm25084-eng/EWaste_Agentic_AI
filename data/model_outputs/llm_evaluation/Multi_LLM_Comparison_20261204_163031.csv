@@ -1,0 +1,4 @@
+Provider,Model,Numerical Accuracy,Problem Identification,Recommendation Quality,Risk Identification,Compliance Awareness,Response Completeness,Overall Score,Execution Time (Seconds),Response Characters
+GEMINI,gemini-3.5-flash-lite,100.0,100.0,80.0,100.0,80.0,100.0,94.0,5.98,5609
+GROQ,openai/gpt-oss-20b,100.0,100.0,80.0,100.0,80.0,77.78,92.89,3.67,5257
+OLLAMA,llama3.2,33.33,0.0,20.0,25.0,60.0,44.44,28.39,77.59,3194

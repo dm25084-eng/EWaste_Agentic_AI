@@ -1,0 +1,11 @@
+{
+    "monitoring_date": "2026-11-27",
+    "centres_monitored": 5,
+    "normal_centres": 0,
+    "warning_centres": 2,
+    "capacity_breach_centres": 3,
+    "total_closing_stock_kg": 5752.0,
+    "total_storage_capacity_kg": 5600.0,
+    "data_status": "SIMULATED",
+    "generated_at": "2026-12-04T09:41:25.597431"
+}

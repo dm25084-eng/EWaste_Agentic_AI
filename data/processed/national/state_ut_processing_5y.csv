@@ -1,0 +1,37 @@
+﻿State_UT,FY2020_21_raw,FY2021_22_raw,FY2022_23_raw,FY2023_24_raw,FY2024_25_raw,FY2020_21_MT,FY2021_22_MT,FY2022_23_MT,FY2023_24_MT,FY2024_25_MT,Source_Note,Missing_Data_Interpretation
+Andhra Pradesh,229.10,2021.19,1302.34,776.87,209.76,229.1,2021.19,1302.34,776.87,209.76,,Dash means information not provided by State/UT; not zero.
+Arunachal Pradesh,-,-,-,-,-,,,,,,,Dash means information not provided by State/UT; not zero.
+Assam,63.20,67.00,39.07,-,-,63.2,67.0,39.07,,,,Dash means information not provided by State/UT; not zero.
+Andaman & Nicobar Island,2.034,0.78,-,-,-,2.034,0.78,,,,,Dash means information not provided by State/UT; not zero.
+Bihar,86.00,41.07,-,-,6.00,86.0,41.07,,,6.0,,Dash means information not provided by State/UT; not zero.
+Chhattisgarh,258.10,4167.90,0133.16,7370.84,3704.13,258.1,4167.9,133.16,7370.84,3704.13,FY2022-23 printed as '0133.16' in annexure; preserved as raw text and parsed as 133.16 only provisionally. Verify source before modelling.,Dash means information not provided by State/UT; not zero.
+Chandigarh,30.8732,67.92,72.00,-,-,30.8732,67.92,72.0,,,,Dash means information not provided by State/UT; not zero.
+Delhi,610.13,2130.79,7.06,-,-,610.13,2130.79,7.06,,,,Dash means information not provided by State/UT; not zero.
+DNH & DD,586.10,12.34,-,-,-,586.1,12.34,,,,,Dash means information not provided by State/UT; not zero.
+Goa,-,-,499.20,-,-,,,499.2,,,,Dash means information not provided by State/UT; not zero.
+Gujarat,109463.80,30569.32,62386.24,95838.50,81424.65,109463.8,30569.32,62386.24,95838.5,81424.65,,Dash means information not provided by State/UT; not zero.
+Haryana,-,245015.82,47929.00,110431.40,161037.76,,245015.82,47929.0,110431.4,161037.76,,Dash means information not provided by State/UT; not zero.
+Himachal Pradesh,72.944,373.20,2106.12,159.68,558.75,72.944,373.2,2106.12,159.68,558.75,,Dash means information not provided by State/UT; not zero.
+Jammu & Kashmir,150.56,561.61,186.36,-,-,150.56,561.61,186.36,,,,Dash means information not provided by State/UT; not zero.
+Jharkhand,95.31,366.71,1236.03,-,353.02,95.31,366.71,1236.03,,353.02,,Dash means information not provided by State/UT; not zero.
+Karnataka,96192.45,39150.63,59821.20,21050.10,21295.76,96192.45,39150.63,59821.2,21050.1,21295.76,,Dash means information not provided by State/UT; not zero.
+Kerala,1494.00,1249.61,471.55,5242.86,10079.63,1494.0,1249.61,471.55,5242.86,10079.63,,Dash means information not provided by State/UT; not zero.
+Ladakh,-,-,-,-,-,,,,,,,Dash means information not provided by State/UT; not zero.
+Lakshadweep,-,-,-,-,-,,,,,,,Dash means information not provided by State/UT; not zero.
+Madhya Pradesh,419.44,553.59,3461.52,5914.66,14990.81,419.44,553.59,3461.52,5914.66,14990.81,,Dash means information not provided by State/UT; not zero.
+Maharashtra,14546.00,18559.30,26710,40748.63,75236.26,14546.0,18559.3,26710.0,40748.63,75236.26,,Dash means information not provided by State/UT; not zero.
+Manipur,-,-,-,-,-,,,,,,,Dash means information not provided by State/UT; not zero.
+Mizoram,19.30,14.85,18.68,-,-,19.3,14.85,18.68,,,,Dash means information not provided by State/UT; not zero.
+Meghalaya,6.17,-,-,-,-,6.17,,,,,,Dash means information not provided by State/UT; not zero.
+Nagaland,423.00,-,-,-,-,423.0,,,,,,Dash means information not provided by State/UT; not zero.
+Odisha,398.48,477.54,220.00,-,-,398.48,477.54,220.0,,,,Dash means information not provided by State/UT; not zero.
+Punjab,384.30,28375.27,5952.00,65.49,3146.84,384.3,28375.27,5952.0,65.49,3146.84,,Dash means information not provided by State/UT; not zero.
+Puducherry,-,31.77,-,-,-,,31.77,,,,,Dash means information not provided by State/UT; not zero.
+Rajasthan,18742.12,27998.77,31697.30,24399.38,22200.11,18742.12,27998.77,31697.3,24399.38,22200.11,,Dash means information not provided by State/UT; not zero.
+Sikkim,35.60,8.47,-,-,-,35.6,8.47,,,,,Dash means information not provided by State/UT; not zero.
+Tamil Nadu,28305.89,31143.21,35153.36,23203.64,17205.83,28305.89,31143.21,35153.36,23203.64,17205.83,,Dash means information not provided by State/UT; not zero.
+Telangana,38346.00,42297.68,74340.00,65226.78,132365.25,38346.0,42297.68,74340.0,65226.78,132365.25,,Dash means information not provided by State/UT; not zero.
+Tripura,12.78,13.67,-,-,-,12.78,13.67,,,,,Dash means information not provided by State/UT; not zero.
+Uttar Pradesh,-,-,127388.90,237218.90,474777.54,,,127388.9,237218.9,474777.54,,Dash means information not provided by State/UT; not zero.
+Uttarakhand,43150.08,51541.12,57308.91,134255.11,134708.07,43150.08,51541.12,57308.91,134255.11,134708.07,,Dash means information not provided by State/UT; not zero.
+West Bengal,416.89,320.44,816.00,6302.32,5928.07,416.89,320.44,816.0,6302.32,5928.07,,Dash means information not provided by State/UT; not zero.

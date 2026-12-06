@@ -1,0 +1,6 @@
+Trip_ID,Vehicle_ID,Centre_ID,Origin_District,Recycler_ID,Recycler_Name,Destination_District,Trip_Number_For_Allocation,Vehicle_Capacity_KG,Planned_Load_KG,Unused_Capacity_KG,Vehicle_Utilisation_Percent,One_Way_Distance_KM,Estimated_Transport_Cost_INR,Authorisation_Verified,Trip_Status,Data_Status
+TRIP_001,SIM_VEH_001,CC_CHN_01,Chennai,SIM_REC_03,Aer Worldwide India Pvt Ltd,Chennai,1,1000,571,429,57.1,15.0,21.41,NO - DO NOT USE FOR REAL DISPATCH,PROPOSED - HUMAN APPROVAL REQUIRED,SIMULATED
+TRIP_002,SIM_VEH_002,CC_CGL_01,Chengalpattu,SIM_REC_01,Earth Sense Recycle Private Limited,Chengalpattu,1,1000,255,745,25.5,15.0,9.56,NO - DO NOT USE FOR REAL DISPATCH,PROPOSED - HUMAN APPROVAL REQUIRED,SIMULATED
+TRIP_003,SIM_VEH_003,CC_CBE_01,Coimbatore,SIM_REC_06,Green India Recyclers,Coimbatore,1,1000,378,622,37.8,15.0,14.18,NO - DO NOT USE FOR REAL DISPATCH,PROPOSED - HUMAN APPROVAL REQUIRED,SIMULATED
+TRIP_004,SIM_VEH_004,CC_MDU_01,Madurai,SIM_REC_09,Jeeva Waste Recycling Private Limited - E-Waste,Tirunelveli,1,1000,443,557,44.3,140.46,155.56,NO - DO NOT USE FOR REAL DISPATCH,PROPOSED - HUMAN APPROVAL REQUIRED,SIMULATED
+TRIP_005,SIM_VEH_005,CC_TRY_01,Tiruchirappalli,SIM_REC_10,Jacsgreen Recycling Private Limited,Tiruvannamalai,1,1000,249,751,24.9,164.56,102.44,NO - DO NOT USE FOR REAL DISPATCH,PROPOSED - HUMAN APPROVAL REQUIRED,SIMULATED

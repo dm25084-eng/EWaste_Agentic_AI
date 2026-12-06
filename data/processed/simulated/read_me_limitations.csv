@@ -1,0 +1,12 @@
+﻿Topic,Method_or_Limitation
+Population source,Tamil Nadu DES Statistical Handbook / Census 2011 tables; rural and urban totals and urbanisation percentages.
+Population boundary issue,Census 2011 data uses 32 districts. Six current districts were carved out later. Their standalone 2011 population/urbanisation cannot be inferred from parent-district totals; use sub-district PCA crosswalk to allocate.
+Current recycler count,"Official count: 18 in FY 2024-25 from PIB reply. 31 entries in TNPCB directory are entries in a directory as of 31-08-2025, not a verified current active count."
+Recycler capacity,Facility-level authorised/available capacity is not included in the extracted TNPCB directory. CPCB/TNPCB verification required. No capacity values have been invented.
+Recycler coordinates,Recycler coordinates remain blank pending geocoding and manual validation. Map-search links are provided. Do not route based on district centroids.
+Operational data,"Collection centre, inventory, capacity, demand, recycler availability and transport records are simulated for software development and benchmarking only."
+City coordinates,"Collection-centre coordinates are approximate city references, not actual facility coordinates."
+Transport,"Distances, transit days and costs are illustrative simulated inputs, not OSRM outputs, actual lead times or vendor quotations."
+Data labels,OFFICIAL_CENSUS_2011; OFFICIAL_REPORTED; DIRECTORY_ENTRIES_NOT_LIVE_REGISTRATION_COUNT; SIMULATED; PENDING_VERIFICATION.
+CPCB capacity guidance,"CPCB/TNPCB capacity assessment depends on installed plant and machinery, available area and storage; portal/verification required."
+Census total reconciliation,"Transcribed 32-district rural population sums to 37,229,590 (matches DES state total). Urban figures transcribed sum to 34,931,440, which is 14,000 above the DES state total of 34,917,440. Treat the district population sheet as provisional transcription pending source-row reconciliation; do not use totals for final modelling until checked."

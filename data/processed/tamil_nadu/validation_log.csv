@@ -1,0 +1,9 @@
+﻿Check,Result,Status,Action / Interpretation
+Recent current-price annual GDDP,38 districts; 2020-21 to 2023-24(P),PASS,Header/aggregate rows removed; one row per district.
+Recent constant-price annual GDDP,38 districts; 2020-21 to 2023-24(P),PASS,Header/aggregate rows removed; one row per district.
+Current vs constant district coverage,38 districts,PASS,District names standardised and matched one-to-one.
+Constant-price sector GDDP reconciliation,38/38 districts exact match,PASS,Sector-wise constant-price GDDP total matches annual constant-price 2023-24 GDDP.
+Current-price sector GDDP reconciliation,"0/38 districts exact match; max absolute difference 3,096,833 Rs lakh",REVIEW,Does not reconcile with annual current-price 2023-24 GDDP. CSV year/data vintage is not established; keep separate until verified.
+Historical current-price GDDP,32 districts; 2011-12 to 2019-20,KEEP SEPARATE,District boundaries changed; do not append directly to the 38-district series without boundary harmonisation.
+Sector current-price missing value,Agriculture value for Chennai is blank in CSV,REVIEW,Check against handbook/source before treating as zero.
+2023-24 values,Provisional,NOTE,The handbook labels 2023-24 estimates as provisional.

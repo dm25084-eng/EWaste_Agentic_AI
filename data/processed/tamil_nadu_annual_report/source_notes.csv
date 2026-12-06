@@ -1,0 +1,13 @@
+﻿Item,Details
+Reporting period,01-04-2022 to 31-03-2023
+Document,TNPCB Form 5 Annual Report under E-Waste (Management) Rules; dated 27-09-2023
+Annexure I,"Counts of authorised manufacturers, refurbishers, dismantlers, recyclers and collection centres."
+Annexure II,Monthly average quantities collected in 2022 by entity type; unit shown as tonnes/month.
+Annexure III,"Code-wise e-waste collected in 2022-23; unit shown as tonnes/annum; total 35,153.360 tonnes."
+Annexure IV,"Materials recovered from recycling of e-waste in 2022-23; unit shown as tonnes/annum; report total 34,212 tonnes."
+Storage note,Report states difference of 941.36 tonnes is stored at e-waste recyclers and dismantlers for processing.
+Geographic limitation,"This report provides statewide aggregates and district/facility directory information, not district-wise e-waste generation or collection quantities."
+Data status,OFFICIAL_REPORTED; preserve original units and wording.
+Caution,Annexure IV line-item transcription from scanned page; verify against original PDF image before detailed material composition modelling.
+Annexure II arithmetic check,"The five displayed entity-type quantities sum to 2,950.8922 tonnes/month, whereas the report prints a total of 2,929.79 tonnes/month. Difference: 21.1022 tonnes/month. Retain source figures and flag this discrepancy; do not use the printed total as reconciled."
+Annexure IV treatment,"The report states total recovered material of 34,212 tonnes/annum and separately notes 941.36 tonnes stored for further processing. This is a reported figure; do not infer that recovered materials equal total collected e-waste."

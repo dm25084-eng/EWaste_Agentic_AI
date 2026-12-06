@@ -1,0 +1,6 @@
+Date,Centre_ID,Centre_Name,District,Closing_Stock_KG,Storage_Capacity_KG,Calculated_Utilisation_Percent,Remaining_Capacity_KG,Alert_Status,Alert_Message,Data_Status
+2026-11-27,CC_CHN_01,Chennai Central Collection Centre,Chennai,1592,1500,106.13333333333333,-92,CAPACITY BREACH,Capacity exceeded by 92 kg,SIMULATED
+2026-11-27,CC_CGL_01,Chengalpattu Collection Centre,Chengalpattu,934,1000,93.4,66,WARNING,Storage utilisation is 93.40%. Monitor available capacity.,SIMULATED
+2026-11-27,CC_CBE_01,Coimbatore Collection Centre,Coimbatore,1212,1200,101.0,-12,CAPACITY BREACH,Capacity exceeded by 12 kg,SIMULATED
+2026-11-27,CC_MDU_01,Madurai Collection Centre,Madurai,1058,900,117.55555555555554,-158,CAPACITY BREACH,Capacity exceeded by 158 kg,SIMULATED
+2026-11-27,CC_TRY_01,Tiruchirappalli Collection Centre,Tiruchirappalli,956,1000,95.6,44,WARNING,Storage utilisation is 95.60%. Monitor available capacity.,SIMULATED

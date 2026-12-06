@@ -1,0 +1,6 @@
+﻿Transport_ID,Centre_ID,Simulated_Recycler_ID,Quantity_KG,Illustrative_Distance_KM,Illustrative_Transit_Days,Illustrative_Transport_Cost_INR,Data_Status,Notes
+SIM_TR_001,CC_CHN_01,SIM_REC_01,160,65,24.0,1430,SIMULATED,Illustrative distance/cost; replace with OSRM route and vendor quotes
+SIM_TR_002,CC_CGL_01,SIM_REC_03,283,120,42.45,2640,SIMULATED,Illustrative distance/cost; replace with OSRM route and vendor quotes
+SIM_TR_003,CC_CBE_01,SIM_REC_05,410,25,61.5,550,SIMULATED,Illustrative distance/cost; replace with OSRM route and vendor quotes
+SIM_TR_004,CC_MDU_01,SIM_REC_07,441,120,66.14999999999999,2640,SIMULATED,Illustrative distance/cost; replace with OSRM route and vendor quotes
+SIM_TR_005,CC_TRY_01,SIM_REC_09,231,120,34.65,2640,SIMULATED,Illustrative distance/cost; replace with OSRM route and vendor quotes

@@ -1,0 +1,47 @@
+[
+    {
+        "Provider": "gemini",
+        "Model": "gemini-3.5-flash-lite",
+        "Success": true,
+        "Numerical Accuracy": 25.0,
+        "Numerical Checks Passed": "5/5",
+        "Problem Identification": 15.0,
+        "Recommendation Quality": 20.0,
+        "Risk Identification": 15.0,
+        "Compliance Awareness": 15.0,
+        "Clarity": 5.0,
+        "Total Score": 95.0,
+        "Execution Time (Seconds)": 9.41,
+        "Attempts": 1
+    },
+    {
+        "Provider": "groq",
+        "Model": "openai/gpt-oss-20b",
+        "Success": true,
+        "Numerical Accuracy": 25.0,
+        "Numerical Checks Passed": "5/5",
+        "Problem Identification": 15.0,
+        "Recommendation Quality": 20.0,
+        "Risk Identification": 15.0,
+        "Compliance Awareness": 10.0,
+        "Clarity": 5.0,
+        "Total Score": 90.0,
+        "Execution Time (Seconds)": 3.37,
+        "Attempts": 1
+    },
+    {
+        "Provider": "ollama",
+        "Model": "llama3.2",
+        "Success": true,
+        "Numerical Accuracy": 20.0,
+        "Numerical Checks Passed": "4/5",
+        "Problem Identification": 15.0,
+        "Recommendation Quality": 20.0,
+        "Risk Identification": 10.0,
+        "Compliance Awareness": 5.0,
+        "Clarity": 5.0,
+        "Total Score": 75.0,
+        "Execution Time (Seconds)": 33.59,
+        "Attempts": 1
+    }
+]

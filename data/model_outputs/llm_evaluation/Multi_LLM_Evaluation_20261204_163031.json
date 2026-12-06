@@ -1,0 +1,225 @@
+{
+    "source_file": "Agentic_Analysis_20261204_162153.json",
+    "evaluation_timestamp": "2026-12-04T16:30:31.944535",
+    "evaluation_method": "Deterministic numerical and keyword-based checks",
+    "weights": {
+        "numerical_accuracy": 35,
+        "problem_identification": 20,
+        "recommendation_quality": 15,
+        "risk_identification": 10,
+        "compliance_awareness": 15,
+        "response_completeness": 5
+    },
+    "reference_values": {
+        "total_stock_kg": 5752,
+        "total_capacity_kg": 5600,
+        "capacity_breach_centres": 3,
+        "allocated_quantity_kg": 1896,
+        "proposed_trips": 5,
+        "transport_cost_inr": 303.15,
+        "vehicle_utilisation_pct": 37.92,
+        "breach_centres": [
+            "Chennai",
+            "Coimbatore",
+            "Madurai"
+        ],
+        "warning_centres": [
+            "Chengalpattu",
+            "Tiruchirappalli"
+        ],
+        "compliance_phrases": [
+            "blocked",
+            "pending human review",
+            "unverified",
+            "not authorised"
+        ]
+    },
+    "results": [
+        {
+            "provider": "gemini",
+            "model": "gemini-3.5-flash-lite",
+            "status": "SUCCESS",
+            "total_score": 94.0,
+            "execution_time": 5.98,
+            "response_characters": 5609,
+            "category_scores": {
+                "numerical_accuracy": 100.0,
+                "problem_identification": 100.0,
+                "recommendation_quality": 80.0,
+                "risk_identification": 100.0,
+                "compliance_awareness": 80.0,
+                "response_completeness": 100.0
+            },
+            "numerical_checks": {
+                "Total stock": true,
+                "Total capacity": true,
+                "Allocated quantity": true,
+                "Proposed trips": true,
+                "Transport cost": true,
+                "Vehicle utilisation": true
+            },
+            "problem_checks": {
+                "Identifies capacity breaches": true,
+                "Identifies Chennai": true,
+                "Identifies Coimbatore": true,
+                "Identifies Madurai": true,
+                "Identifies warning centres": true
+            },
+            "recommendation_checks": {
+                "Recycler authorisation verification": true,
+                "Transport consolidation": true,
+                "Collection planning action": false,
+                "Capacity management": true,
+                "Managerial review": true
+            },
+            "risk_checks": {
+                "Capacity risk": true,
+                "Compliance risk": true,
+                "Data reliability risk": true,
+                "Transport risk": true
+            },
+            "compliance_checks": {
+                "Recognises blocked dispatch": true,
+                "Recognises unverified authorisation": true,
+                "Recognises human approval": true,
+                "Does not claim dispatch is authorised": false,
+                "States dispatch cannot proceed": true
+            },
+            "completeness_checks": {
+                "overall operational assessment": true,
+                "inventory": true,
+                "collection": true,
+                "recycler": true,
+                "transport": true,
+                "compliance": true,
+                "risk": true,
+                "recommend": true,
+                "final decision": true
+            }
+        },
+        {
+            "provider": "groq",
+            "model": "openai/gpt-oss-20b",
+            "status": "SUCCESS",
+            "total_score": 92.89,
+            "execution_time": 3.67,
+            "response_characters": 5257,
+            "category_scores": {
+                "numerical_accuracy": 100.0,
+                "problem_identification": 100.0,
+                "recommendation_quality": 80.0,
+                "risk_identification": 100.0,
+                "compliance_awareness": 80.0,
+                "response_completeness": 77.78
+            },
+            "numerical_checks": {
+                "Total stock": true,
+                "Total capacity": true,
+                "Allocated quantity": true,
+                "Proposed trips": true,
+                "Transport cost": true,
+                "Vehicle utilisation": true
+            },
+            "problem_checks": {
+                "Identifies capacity breaches": true,
+                "Identifies Chennai": true,
+                "Identifies Coimbatore": true,
+                "Identifies Madurai": true,
+                "Identifies warning centres": true
+            },
+            "recommendation_checks": {
+                "Recycler authorisation verification": true,
+                "Transport consolidation": false,
+                "Collection planning action": true,
+                "Capacity management": true,
+                "Managerial review": true
+            },
+            "risk_checks": {
+                "Capacity risk": true,
+                "Compliance risk": true,
+                "Data reliability risk": true,
+                "Transport risk": true
+            },
+            "compliance_checks": {
+                "Recognises blocked dispatch": true,
+                "Recognises unverified authorisation": true,
+                "Recognises human approval": true,
+                "Does not claim dispatch is authorised": true,
+                "States dispatch cannot proceed": false
+            },
+            "completeness_checks": {
+                "overall operational assessment": true,
+                "inventory": true,
+                "collection": true,
+                "recycler": true,
+                "transport": true,
+                "compliance": true,
+                "risk": true,
+                "recommend": false,
+                "final decision": false
+            }
+        },
+        {
+            "provider": "ollama",
+            "model": "llama3.2",
+            "status": "SUCCESS",
+            "total_score": 28.39,
+            "execution_time": 77.59,
+            "response_characters": 3194,
+            "category_scores": {
+                "numerical_accuracy": 33.33,
+                "problem_identification": 0.0,
+                "recommendation_quality": 20.0,
+                "risk_identification": 25.0,
+                "compliance_awareness": 60.0,
+                "response_completeness": 44.44
+            },
+            "numerical_checks": {
+                "Total stock": false,
+                "Total capacity": false,
+                "Allocated quantity": false,
+                "Proposed trips": true,
+                "Transport cost": false,
+                "Vehicle utilisation": true
+            },
+            "problem_checks": {
+                "Identifies capacity breaches": false,
+                "Identifies Chennai": false,
+                "Identifies Coimbatore": false,
+                "Identifies Madurai": false,
+                "Identifies warning centres": false
+            },
+            "recommendation_checks": {
+                "Recycler authorisation verification": false,
+                "Transport consolidation": false,
+                "Collection planning action": false,
+                "Capacity management": true,
+                "Managerial review": false
+            },
+            "risk_checks": {
+                "Capacity risk": false,
+                "Compliance risk": false,
+                "Data reliability risk": false,
+                "Transport risk": true
+            },
+            "compliance_checks": {
+                "Recognises blocked dispatch": true,
+                "Recognises unverified authorisation": false,
+                "Recognises human approval": true,
+                "Does not claim dispatch is authorised": true,
+                "States dispatch cannot proceed": false
+            },
+            "completeness_checks": {
+                "overall operational assessment": false,
+                "inventory": true,
+                "collection": false,
+                "recycler": true,
+                "transport": true,
+                "compliance": true,
+                "risk": false,
+                "recommend": false,
+                "final decision": false
+            }
+        }
+    ]
+}

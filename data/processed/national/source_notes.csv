@@ -1,0 +1,10 @@
+﻿Source_or_Issue,Details
+Rajya Sabha source,"Unstarred Question No. 525, answered 04-12-2025, MoEFCC; Annexure page 3 of uploaded 3-page PDF."
+National table meaning,"Annexure is State/UT-wise e-waste PROCESSED, not state-wise e-waste generated or collected."
+Dash treatment,"The annexure explicitly says '-' means information not provided by the State/UT. Dashes are blank/NA, never zero."
+National totals,"National generation and recycling figures are in the answer body, page 1."
+CPCB Annual Report,"Annual Report 2022-23, printed page 52 (PDF page 53): 567 authorised dismantlers/recyclers in 22 States; capacity 1,722,624.27 tonnes/year."
+Census file,2011 Primary Census Abstract uploaded workbook contains India and State/UT rows only (108 records); it does not contain district/sub-district rows.
+Census indicators,"Total/rural/urban population, households, sex, age, literacy, workers and non-workers are available in the state-level workbook."
+Data limitations,The uploaded Census workbook cannot be used to populate 38 Tamil Nadu districts. A district/sub-district PCA file is still required.
+Caution,The Chhattisgarh FY2022-23 cell is transcribed as '0133.16' in the uploaded parliamentary annexure; verify before final analysis.

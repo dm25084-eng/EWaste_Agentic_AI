@@ -1,0 +1,6 @@
+Planning_Date,Centre_ID,District,Current_Stock_KG,Storage_Capacity_KG,Current_Utilisation_Percent,Average_Daily_Incoming_KG,Average_Daily_Outgoing_KG,Average_Net_Inflow_KG,Projected_Stock_KG,Projected_Utilisation_Percent,Recommended_Collection_KG,Priority,Recommended_Action,Data_Status
+2026-11-27,CC_CHN_01,Chennai,1592.0,1500.0,106.13,38.71,29.29,9.43,1620.29,108.02,570.29,URGENT,Immediate collection recommended,SIMULATED
+2026-11-27,CC_CGL_01,Chengalpattu,934.0,1000.0,93.4,22.0,15.0,7.0,955.0,95.5,255.0,HIGH,Collection recommended,SIMULATED
+2026-11-27,CC_CBE_01,Coimbatore,1212.0,1200.0,101.0,21.57,19.71,1.86,1217.57,101.46,377.57,URGENT,Immediate collection recommended,SIMULATED
+2026-11-27,CC_MDU_01,Madurai,1058.0,900.0,117.56,23.0,18.14,4.86,1072.57,119.17,442.57,URGENT,Immediate collection recommended,SIMULATED
+2026-11-27,CC_TRY_01,Tiruchirappalli,956.0,1000.0,95.6,20.86,23.29,-2.43,948.71,94.87,248.71,HIGH,Collection recommended,SIMULATED

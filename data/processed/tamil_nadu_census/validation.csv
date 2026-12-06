@@ -1,0 +1,5 @@
+﻿Check,District_Sum,Official_State_Total,Difference,Status
+District total population sum,72147030,72147030,0,PASS
+District rural population sum,37229590,37229590,0,PASS
+District urban population sum,34917440,34917440,0,PASS
+District count,32,32,0,PASS

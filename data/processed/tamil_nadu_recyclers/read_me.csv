@@ -1,0 +1,8 @@
+﻿Field,Description
+Source,"TNPCB Recyclers Directory, published September 2025."
+Reference status,Directory states that entries reflect status as of 31 August 2025.
+Coverage,"31 entries in the E-Waste Recyclers list, printed pages 58–62 (PDF pages 63–67)."
+Important limitation,TNPCB says the directory is not comprehensive and advises users to verify current authorisation status.
+Capacity,The E-Waste Recyclers section does not provide authorised annual processing capacity in these entries.
+Data treatment,"District and address are transcribed as published; do not infer recycler capacity, current status, or operational availability."
+Mapping,Latitude/longitude have not been added. Geocode addresses and manually validate ambiguous locations before routing.

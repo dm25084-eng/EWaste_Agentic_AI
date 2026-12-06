@@ -1,0 +1,4 @@
+Provider,Model,Success,Numerical Accuracy,Numerical Checks Passed,Problem Identification,Recommendation Quality,Risk Identification,Compliance Awareness,Clarity,Total Score,Execution Time (Seconds),Attempts
+gemini,gemini-3.5-flash-lite,True,25.0,5/5,15.0,20.0,15.0,15.0,5.0,95.0,9.41,1
+groq,openai/gpt-oss-20b,True,25.0,5/5,15.0,20.0,15.0,10.0,5.0,90.0,3.37,1
+ollama,llama3.2,True,20.0,4/5,15.0,20.0,10.0,5.0,5.0,75.0,33.59,1
