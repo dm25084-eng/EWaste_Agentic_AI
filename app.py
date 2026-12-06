@@ -951,11 +951,23 @@ elif page=="Tamil Nadu Overview":
         st.subheader("District map · recycler-directory coverage")
         boundary_geojson = load_geojson("data/processed/tamil_nadu/tamil_nadu_district_boundaries_simplified.geojson")
         if boundary_geojson:
-            # Render district polygons natively with Plotly. This avoids iframe
-            # and external JavaScript dependencies that caused blank Folium maps.
+            # Restore the previously working Folium GeoJSON renderer.
+            import folium
+            from streamlit_folium import st_folium
             from branca.colormap import LinearColormap
 
             district_values = coverage.set_index("District").to_dict("index")
+            map_geojson = json.loads(json.dumps(boundary_geojson))
+            for feature in map_geojson.get("features", []):
+                district_name = feature.get("properties", {}).get("District")
+                district_row = district_values.get(district_name, {})
+                feature.setdefault("properties", {})["Directory_Entries"] = int(
+                    district_row.get("Directory_Entries", 0) or 0
+                )
+                feature["properties"]["Directory_Status"] = district_row.get(
+                    "Directory_Status", "No directory entry"
+                )
+
             max_entries = max(int(coverage["Directory_Entries"].max()), 1)
             colour_scale = LinearColormap(
                 colors=["#D9F0EE", "#91D5CF", "#48B6B0", "#168A91", "#07546B"],
@@ -963,65 +975,55 @@ elif page=="Tamil Nadu Overview":
                 vmax=max_entries,
             )
             no_entry_colour = "#C9D3DE"
-            map_fig = go.Figure()
-
-            for feature in boundary_geojson.get("features", []):
-                district_name = feature.get("properties", {}).get("District")
-                if district_name not in district_values:
-                    continue
-                district_row = district_values[district_name]
-                entry_count = int(district_row.get("Directory_Entries", 0) or 0)
-                fill_colour = no_entry_colour if entry_count == 0 else colour_scale(entry_count)
-                geometry = feature.get("geometry") or {}
-                geometry_type = geometry.get("type")
-                coordinates = geometry.get("coordinates", [])
-                polygons = [coordinates] if geometry_type == "Polygon" else coordinates if geometry_type == "MultiPolygon" else []
-
-                for polygon in polygons:
-                    if not polygon or not polygon[0] or len(polygon[0]) < 4:
-                        continue
-                    exterior = polygon[0]
-                    hover_label = (
-                        f"<b>{district_name}</b><br>"
-                        f"Tamil Nadu Pollution Control Board (TNPCB) directory entries: {entry_count}<br>"
-                        f"Status: {district_row.get('Directory_Status', 'Not listed')}"
-                    )
-                    map_fig.add_trace(go.Scattergeo(
-                        lon=[point[0] for point in exterior],
-                        lat=[point[1] for point in exterior],
-                        mode="lines",
-                        fill="toself",
-                        fillcolor=fill_colour,
-                        line=dict(color="#FFFFFF", width=1.5),
-                        text=[hover_label] * len(exterior),
-                        hovertemplate="%{text}<extra></extra>",
-                        showlegend=False,
-                    ))
-
-            map_fig.update_geos(
-                projection_type="mercator",
-                lonaxis_range=[76.0, 80.8],
-                lataxis_range=[7.5, 13.6],
-                visible=False,
-                showframe=False,
-                showcoastlines=False,
-                showcountries=False,
-                showland=False,
-                bgcolor="#F4F7FB",
+            tn_map = folium.Map(
+                location=[10.75, 78.25],
+                zoom_start=7,
+                tiles="OpenStreetMap",
+                control_scale=True,
+                prefer_canvas=True,
+                width="100%",
+                height=700,
+                scrollWheelZoom=True,
             )
-            map_fig.update_layout(
-                height=640,
-                width=640,
-                margin=dict(l=8, r=8, t=8, b=8),
-                paper_bgcolor="#F4F7FB",
-                plot_bgcolor="#F4F7FB",
-                geo=dict(
-                    domain=dict(x=[0.03, 0.97], y=[0.02, 0.98]),
-                    bgcolor="#F4F7FB",
+            district_layer = folium.GeoJson(
+                map_geojson,
+                name="Tamil Nadu districts",
+                style_function=lambda feature: {
+                    "fillColor": (
+                        no_entry_colour
+                        if int(feature["properties"].get("Directory_Entries", 0) or 0) == 0
+                        else colour_scale(int(feature["properties"].get("Directory_Entries", 0) or 0))
+                    ),
+                    "color": "#FFFFFF",
+                    "weight": 1.8,
+                    "fillOpacity": 0.92,
+                },
+                highlight_function=lambda feature: {
+                    "weight": 3,
+                    "color": "#173F5F",
+                    "fillOpacity": 1.0,
+                },
+                tooltip=folium.GeoJsonTooltip(
+                    fields=["District", "Directory_Entries", "Directory_Status"],
+                    aliases=[
+                        "District",
+                        "Tamil Nadu Pollution Control Board (TNPCB) entries",
+                        "Directory status",
+                    ],
+                    sticky=True,
+                    localize=True,
                 ),
-            )
+                popup=folium.GeoJsonPopup(
+                    fields=["District", "Directory_Entries", "Directory_Status"],
+                    aliases=["District", "TNPCB entries", "Directory status"],
+                    localize=True,
+                ),
+                smooth_factor=0.5,
+            ).add_to(tn_map)
+            tn_map.fit_bounds(district_layer.get_bounds(), padding=(18, 18), max_zoom=8)
+            folium.LayerControl(collapsed=True).add_to(tn_map)
 
-            map_spacer_left, map_display, map_spacer_right = st.columns([1, 2.2, 1])
+            map_spacer_left, map_display, map_spacer_right = st.columns([1, 2.4, 1])
             with map_display:
                 with st.container(border=True):
                     st.markdown(
@@ -1029,24 +1031,30 @@ elif page=="Tamil Nadu Overview":
                         "padding:2px 0 10px 0;'>Tamil Nadu · District recycler coverage</div>",
                         unsafe_allow_html=True,
                     )
-                    st.plotly_chart(
-                        map_fig,
+                    st_folium(
+                        tn_map,
+                        width=760,
+                        height=700,
                         use_container_width=False,
-                        config={"displayModeBar": True, "scrollZoom": True, "responsive": False},
-                        key="tn_plotly_district_map",
+                        returned_objects=[],
+                        key="tn_folium_district_map_final",
                     )
                     st.markdown(
                         "<div style='display:flex;justify-content:center;align-items:center;"
-                        "gap:12px;flex-wrap:wrap;font-size:13px;color:#526579;padding:4px 0 8px;'>"
+                        "gap:12px;flex-wrap:wrap;font-size:13px;color:#526579;padding:8px 0;'>"
                         "<span style='display:flex;align-items:center;gap:5px;'>"
                         "<span style='width:14px;height:14px;background:#C9D3DE;border:1px solid #fff;display:inline-block;'></span>"
-                        "No directory entry</span>"
-                        "<span>Listed districts:</span>"
+                        "No directory entry</span><span>Listed districts:</span>"
                         "<span style='width:150px;height:12px;border-radius:3px;display:inline-block;"
                         "background:linear-gradient(90deg,#D9F0EE,#91D5CF,#48B6B0,#168A91,#07546B);'></span>"
                         "<span>Low to high entries</span></div>",
                         unsafe_allow_html=True,
                     )
+                st.caption(
+                    "Districts with no Tamil Nadu Pollution Control Board (TNPCB) directory entry are grey; "
+                    "listed districts are shaded from light to dark teal by entry count."
+                )
+
                 st.caption(
                     "Districts with no Tamil Nadu Pollution Control Board (TNPCB) directory entry are grey; districts with entries "
                     "are shaded from light to dark teal according to entry count."
