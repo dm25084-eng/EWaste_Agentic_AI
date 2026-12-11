@@ -7,18 +7,40 @@ from database.db import get_centres, table_df, connect
 ROOT=Path(__file__).resolve().parents[1]
 load_dotenv(ROOT/".env")
 
-def operational_prompt():
-    centres=get_centres()
-    try: trips=table_df("SELECT trip_id,quantity_kg,recycler_name,compliance_status,dispatch_status FROM transport_trips ORDER BY created_at DESC LIMIT 10")
-    except Exception: trips=None
-    return ("You are an e-waste reverse logistics analyst. Analyse only the supplied records. Distinguish simulated data from verified data. "
-            "Do not invent facts, authorise dispatch, or override compliance blocks. State uncertainties.\n\nCENTRE INVENTORY:\n"+
-            str(centres)+"\n\nLATEST PROPOSED TRIPS:\n"+(trips.to_string(index=False) if trips is not None and not trips.empty else "No trip records yet."))
+ANALYSIS_PROMPTS = {
+    "Overall operational review": "Review the operational position. Summarise inventory risks, collection priorities, recycler allocation concerns, transport limitations and compliance blockers. Give practical next steps.",
+    "Inventory and collection planning": "Focus on centre-wise stock, capacity utilisation and collection priorities. Identify the centres needing attention and explain the basis using only supplied data.",
+    "Recycler allocation and capacity": "Review the proposed recycler allocations and stated capacities. Highlight concentration, capacity and authorisation risks. Do not assume any recycler is currently authorised.",
+    "Transport and dispatch readiness": "Review proposed trips, vehicle capacity, distance and dispatch status. Identify missing information and explain why a trip is or is not ready for dispatch.",
+    "Compliance and risk review": "Conduct a compliance-focused review. List each known blocker, missing verification and evidence needed before any real dispatch. Manager approval must never override statutory requirements."
+}
 
-def run_all():
-    prompt=operational_prompt(); results=[]
-    providers=["gemini","groq","ollama"]
-    for provider in providers:
+def operational_context():
+    centres=get_centres()
+    try:
+        trips=table_df("SELECT trip_id,quantity_kg,recycler_name,compliance_status,dispatch_status,approval_status,data_status FROM transport_trips ORDER BY created_at DESC LIMIT 20")
+    except Exception:
+        trips=None
+    try:
+        allocations=table_df("SELECT recycler_name,recycler_district,quantity_kg,authorisation_verified,data_status FROM recycler_allocations ORDER BY created_at DESC LIMIT 30")
+    except Exception:
+        allocations=None
+    return ("OPERATIONAL DATA (treat as simulated unless explicitly marked otherwise)\n"
+            "CENTRE INVENTORY:\n"+str(centres)+"\n\nLATEST PROPOSED TRIPS:\n"+
+            (trips.to_string(index=False) if trips is not None and not trips.empty else "No trip records yet.")+
+            "\n\nLATEST RECYCLER ALLOCATIONS:\n"+
+            (allocations.to_string(index=False) if allocations is not None and not allocations.empty else "No allocation records yet."))
+
+def operational_prompt(prompt_key="Overall operational review", custom_prompt=""):
+    task=custom_prompt.strip() if custom_prompt.strip() else ANALYSIS_PROMPTS.get(prompt_key, ANALYSIS_PROMPTS["Overall operational review"])
+    return ("You are an e-waste reverse logistics analyst. Analyse only the supplied records. "
+            "Do not invent facts, treat simulated data as verified, authorise dispatch, or override compliance blocks. "
+            "Clearly separate observations, risks, recommendations and missing evidence.\n\n"
+            "REQUESTED ANALYSIS:\n"+task+"\n\n"+operational_context())
+
+def run_all(prompt_key="Overall operational review", custom_prompt=""):
+    prompt=operational_prompt(prompt_key, custom_prompt); results=[]
+    for provider in ["gemini","groq","ollama"]:
         start=time.time(); model=""; response=""; error=""
         try:
             if provider=="gemini":
