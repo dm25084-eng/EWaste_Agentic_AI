@@ -1555,26 +1555,47 @@ elif page=="Email Alerts":
 
 elif page=="Dispatch Approval":
     st.subheader("Dispatch approval requests")
-    trips=table_df("SELECT trip_id,centre_id,recycler_name,quantity_kg,compliance_status,dispatch_status,approval_status FROM transport_trips ORDER BY created_at DESC")
-    if trips.empty: st.info("Generate a transport plan first.")
+    st.caption("Manager review is an internal decision record only. It cannot override statutory or operational compliance blocks.")
+    pending = table_df("SELECT request_id,trip_id,requested_by,recipient,request_status,compliance_result,comments,created_at FROM approval_requests ORDER BY request_id DESC")
+    if pending.empty:
+        st.info("No approval requests have been submitted. Submit one from Live Operations → Transport Planning.")
     else:
+        st.dataframe(pending,use_container_width=True,hide_index=True)
+        open_requests=pending[pending["request_status"].astype(str).str.upper()=="PENDING"]
+        if not open_requests.empty:
+            st.markdown("#### Manager decision")
+            request_options={f"Request #{int(r.request_id)} · {r.trip_id} · {r.requested_by}":int(r.request_id) for r in open_requests.itertuples()}
+            selected_label=st.selectbox("Select pending request",list(request_options.keys()),key="manager_decision_request")
+            selected_request_id=request_options[selected_label]
+            with st.form("manager_decision_form"):
+                manager_name=st.text_input("Manager name",value="Operations manager")
+                decision=st.radio("Decision",["APPROVED FOR SIMULATION ONLY","REJECTED"],horizontal=True)
+                decision_notes=st.text_area("Decision comments")
+                save_decision=st.form_submit_button("Record manager decision",type="primary")
+            if save_decision:
+                from datetime import datetime
+                with connect() as con:
+                    req=con.execute("SELECT trip_id,request_status FROM approval_requests WHERE request_id=?",(selected_request_id,)).fetchone()
+                    if not req:
+                        st.error("Approval request no longer exists.")
+                    elif str(req["request_status"]).upper()!="PENDING":
+                        st.warning("This request has already been decided.")
+                    else:
+                        con.execute("UPDATE approval_requests SET request_status=?,decided_by=?,decision=?,decision_at=?,comments=COALESCE(comments,'') || ? WHERE request_id=?",
+                            ("DECIDED",manager_name.strip() or "Operations manager",decision,datetime.now().isoformat(timespec="seconds"),"\nManager comments: "+decision_notes if decision_notes else "",selected_request_id))
+                        con.execute("UPDATE transport_trips SET approval_status=? WHERE trip_id=?",
+                            (decision,req["trip_id"]))
+                        from database.db import add_audit
+                        add_audit(con,"MANAGER_DISPATCH_REVIEW_RECORDED","TRIP",req["trip_id"],f"{decision}; internal review only; dispatch status unchanged",manager_name.strip() or "Operations manager")
+                        st.success("Manager decision recorded. Real dispatch remains blocked until all required verification is complete.")
+                        st.rerun()
+        else:
+            st.info("There are no pending requests awaiting a manager decision.")
+    st.subheader("Transport trip compliance status")
+    trips=table_df("SELECT trip_id,compliance_status,dispatch_status,approval_status,data_status FROM transport_trips ORDER BY created_at DESC")
+    if not trips.empty:
         st.dataframe(trips,use_container_width=True,hide_index=True)
-        selected=st.selectbox("Select trip",trips.trip_id.tolist()); check=None
-        from services.workflows import compliance_for_trip
-        check=compliance_for_trip(selected)
-        st.error("DISPATCH BLOCKED" if not check['passed'] else "Compliance checks passed")
-        for reason in check['reasons']: st.write("• "+reason)
-        with st.form("approval_request"):
-            requester=st.text_input("Requested by",value="Operations user"); recipient=st.text_input("Manager email"); comments=st.text_area("Request notes")
-            send=st.form_submit_button("Record and send approval request",type="primary")
-        if send:
-            result=request_approval(selected,requester,recipient,comments)
-            email=EmailService()
-            body=f"Dispatch review requested for {selected}.\n\nCompliance result: BLOCKED\nReasons: {result['reasons']}\n\nThis email is a review request only. It does not authorise dispatch."
-            mail=email.send(f"Dispatch review request - {selected}",body,recipient or None)
-            st.warning(f"Request recorded. Email status: {mail['status']}. Dispatch remains BLOCKED; the approval workflow cannot override missing authorisation.")
-        st.subheader("Approval request history")
-        st.dataframe(table_df("SELECT * FROM approval_requests ORDER BY request_id DESC LIMIT 30"),use_container_width=True,hide_index=True)
+        st.warning("An approval decision does not change dispatch_status to AUTHORISED. Recycler authorisation, trip data, vehicle documents and permits must be independently verified before real dispatch.")
 
 elif page=="Delivery Updates":
     st.subheader("Record delivery / tracking event")
@@ -1596,17 +1617,38 @@ elif page=="Delivery Updates":
         st.dataframe(table_df("SELECT * FROM delivery_events ORDER BY event_id DESC LIMIT 50"),use_container_width=True,hide_index=True)
 
 elif page=="Multi-LLM Analysis":
+    from services.llm_service import ANALYSIS_PROMPTS
     st.subheader("Multi-LLM operational analysis")
-    st.caption("Calls configured Gemini, Groq and local Ollama models. LLM output is advisory only; deterministic checks control compliance.")
+    st.caption("Runs the same analysis prompt through configured Gemini, Groq and Ollama models. Responses are advisory; deterministic compliance checks remain authoritative.")
+    prompt_choice = st.selectbox("Analysis focus", list(ANALYSIS_PROMPTS.keys()), key="llm_prompt_choice")
+    custom_prompt = st.text_area("Custom analysis prompt (optional)", placeholder="Enter a specific operational question. If provided, it replaces the selected focus prompt.", key="llm_custom_prompt")
+    st.info("Operational records may be simulated. The models must not treat simulated information as verified or approve real dispatch.")
     if st.button("Run Gemini + Groq + Ollama",type="primary"):
         with st.spinner("Running configured providers. Ollama may take longer..."):
-            st.session_state["llm_results"]=run_all()
+            st.session_state["llm_results"]=run_all(prompt_choice, custom_prompt)
+            st.session_state["llm_prompt_used"]=custom_prompt.strip() or prompt_choice
     results=st.session_state.get("llm_results",[])
     if results:
+        st.markdown("#### Prompt used")
+        st.write(st.session_state.get("llm_prompt_used", prompt_choice))
+        successful=[r for r in results if r["success"]]
+        if len(successful)>=2:
+            st.markdown("#### Provider comparison")
+            compare_cols=st.columns(len(successful))
+            for col,r in zip(compare_cols,successful):
+                with col:
+                    st.markdown(f"**{r['provider'].upper()}**")
+                    st.caption(f"{r['model']} · {r['seconds']} sec")
+                    st.write(r["response"][:900]+("…" if len(r["response"])>900 else ""))
+        st.markdown("#### Full model responses")
         for r in results:
-            with st.expander(f"{r['provider'].upper()} | {r['model']} | {'SUCCESS' if r['success'] else 'FAILED'} | {r['seconds']} sec",expanded=(r['provider']=="gemini")):
-                if r['success']: st.markdown(r['response'])
-                else: st.error(r['error'])
+            with st.expander(f"{r['provider'].upper()} | {r['model']} | {'SUCCESS' if r['success'] else 'FAILED'} | {r['seconds']} sec",expanded=False):
+                if r["success"]: st.markdown(r["response"])
+                else: st.error(r["error"])
+        if len(successful)>=2:
+            st.markdown("#### Common points and differences")
+            st.caption("Compare the full responses above. The dashboard does not automatically convert model agreement into a compliance decision.")
+            st.dataframe(pd.DataFrame([{"Provider":r["provider"].upper(),"Model":r["model"],"Status":"SUCCESS" if r["success"] else "FAILED","Execution (sec)":r["seconds"],"Response length (characters)":len(r["response"])} for r in results]),use_container_width=True,hide_index=True)
     st.subheader("Previous model runs")
     st.dataframe(table_df("SELECT created_at,provider,model,success,execution_seconds,error FROM llm_runs ORDER BY run_id DESC LIMIT 30"),use_container_width=True,hide_index=True)
 
