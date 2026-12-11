@@ -1472,8 +1472,66 @@ elif page=="Transport Planning":
             try: st.session_state["trips"]=generate_transport_plan(alloc); st.success("Proposed trips saved. All dispatches are blocked pending compliance.")
             except Exception as e: st.error(str(e))
         if st.session_state.get("trips"):
-            df=pd.DataFrame(st.session_state.trips); st.dataframe(df,use_container_width=True,hide_index=True)
+            df=pd.DataFrame(st.session_state.trips)
+            st.dataframe(df,use_container_width=True,hide_index=True)
             st.download_button("Download transport schedule",df.to_csv(index=False),"transport_schedule.csv","text/csv")
+
+            st.divider()
+            st.subheader("Submit a proposed trip for manager review")
+            st.caption("This records a review request only. It does not authorise dispatch or override compliance restrictions.")
+            trip_options = df["trip_id"].dropna().astype(str).tolist() if "trip_id" in df.columns else []
+            if not trip_options:
+                st.info("No trip IDs are available in the generated schedule.")
+            else:
+                selected_review_trip = st.selectbox("Select trip to submit", trip_options, key="transport_review_trip")
+                pending_requests = table_df(
+                    "SELECT trip_id FROM approval_requests WHERE request_status='PENDING'"
+                )
+                already_pending = (
+                    not pending_requests.empty
+                    and selected_review_trip in pending_requests["trip_id"].astype(str).tolist()
+                )
+                if already_pending:
+                    st.info("A pending manager-review request already exists for this trip. Open Dispatch Approval to view its status.")
+                with st.form("transport_manager_review_request"):
+                    requester = st.text_input("Requested by", value="Operations user", key="transport_review_requester")
+                    manager_email = st.text_input("Manager email (optional)", key="transport_review_email")
+                    request_comments = st.text_area("Review notes (optional)", key="transport_review_comments")
+                    submit_review = st.form_submit_button(
+                        "Submit for manager review",
+                        type="primary",
+                        disabled=already_pending,
+                    )
+                if submit_review:
+                    try:
+                        review_result = request_approval(
+                            selected_review_trip,
+                            requester.strip() or "Operations user",
+                            manager_email.strip(),
+                            request_comments.strip(),
+                        )
+                        email_status = "NOT SENT"
+                        if manager_email.strip():
+                            email_service = EmailService()
+                            message = (
+                                f"Manager review requested for proposed trip {selected_review_trip}.\\n\\n"
+                                f"Compliance result: {'PASSED' if review_result['passed'] else 'BLOCKED'}\\n"
+                                f"Reasons: {'; '.join(review_result['reasons']) if review_result['reasons'] else 'No deterministic compliance flags returned.'}\\n\\n"
+                                "This is a review request only. It does not authorise dispatch."
+                            )
+                            mail_result = email_service.send(
+                                f"Dispatch review request - {selected_review_trip}",
+                                message,
+                                manager_email.strip(),
+                            )
+                            email_status = mail_result.get("status", "UNKNOWN")
+                        st.success(
+                            f"Review request recorded for {selected_review_trip}. "
+                            f"Email status: {email_status}. Dispatch remains subject to compliance verification."
+                        )
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Could not submit the review request: {exc}")
 
 elif page=="Email Alerts":
     st.subheader("Email alerts and notifications")
